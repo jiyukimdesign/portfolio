@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  새 글 쓰는 법
+  1. 이 파일을 복사해서 이름을 바꿔요. 예) my-first-post.html  (영어 소문자와 - 추천)
+  2. 아래 <title>, <h1>, 날짜, <article> 안의 본문을 바꿔요.
+  3. journal/posts.js 맨 위에 한 줄 추가해요.
+     { title: "글 제목", date: "2026-12-01", slug: "my-first-post" },
+  4. GitHub에 올리면 메인과 저널 페이지에 자동으로 떠요.
+-->
+<!-- Icons: Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[첫 글 제목] | Jiyu Kim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="journal.css">
+</head>
+<body>
+<main>
+  <a class="back" href="./">
+    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Journal
+  </a>
+
+  <div class="post-head">
+    <h1>[첫 글 제목]</h1>
+    <span class="meta">2026.11.26</span>
+  </div>
+
+  <article>
+    <p>[여기에 본문을 써요. 문단은 &lt;p&gt;로 감싸면 돼요.]</p>
+
+    <h2>[소제목]</h2>
+    <p>[소제목은 &lt;h2&gt;, 인용은 &lt;blockquote&gt;, 이미지는 &lt;img src="이미지.png" alt="설명"&gt;으로 넣어요.]</p>
+  </article>
+</main>
+</body>
+</html>
