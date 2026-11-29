@@ -182,7 +182,7 @@ async function start() {
     return t;
   })();
   const strapShadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: softEdge, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide }));
-  strapShadow.position.set(0.32, -0.2, -0.6);
+  strapShadow.position.set(0.24, -0.14, -0.6);
   strapShadow.frustumCulled = false;
   scene.add(strapShadow);
 
@@ -310,7 +310,10 @@ async function start() {
         const nx = -Tn.y * STRAP_W / 2, ny = Tn.x * STRAP_W / 2;
         strapPos.set([P.x - nx, P.y - ny, P.z, P.x + nx, P.y + ny, P.z], o);
         // 그림자 폭은 그대로 두고, 고리 쪽 끝은 그림(alphaMap)으로 흐리게 사라지게 해요
-        shadowPos.set([P.x - nx * 2.6, P.y - ny * 2.6, P.z, P.x + nx * 2.6, P.y + ny * 2.6, P.z], o);
+        // 그림자가 화면 위 끝에서 뚝 끊겨 보이지 않게, 맨 위 점은 화면 밖까지 길게 늘려요
+        const ext = k === 0 ? 1.4 : 0;
+        const px = P.x - Tn.x * ext, py = P.y - Tn.y * ext;
+        shadowPos.set([px - nx * 2.4, py - ny * 2.4, P.z, px + nx * 2.4, py + ny * 2.4, P.z], o);
         o += 6;
       }
     }

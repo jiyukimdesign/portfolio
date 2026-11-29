@@ -117,6 +117,9 @@
     font-family: var(--sans); font-weight: 600; font-size: 21.5vw; line-height: .78; letter-spacing: -.055em;
     text-align: center; white-space: nowrap; color: #111; user-select: none;
   }
+  .bigname span { display: inline-block; transition: opacity .45s ease, transform .55s cubic-bezier(.2, .7, .2, 1), filter .45s ease; }
+  .bigname span.out { opacity: 0; transform: translateY(-14%); filter: blur(6px); }
+  .bigname span.in { opacity: 0; transform: translateY(14%); filter: blur(6px); transition: none; }
   body.badge-hover { cursor: grab; }
   body.badge-grabbing, body.badge-grabbing * { cursor: grabbing !important; user-select: none; }
   /* 3D가 안 될 때 보이는 HTML 카드 */
@@ -268,7 +271,7 @@
   <!-- 소개 -->
   <!-- 목걸이 ID 카드: 카드를 잡아 끌 수 있어요 (badge.js) -->
   <div class="badge" id="badge" aria-label="Jiyu Kim ID 카드. Currently Product Designer. Previously VCD @ SAIC" role="img">
-    <p class="bigname" aria-hidden="true">Jiyu Kim</p>
+    <p class="bigname" id="bigname" aria-hidden="true"><span>Jiyu Kim</span></p>
     <canvas id="badge-canvas" aria-hidden="true"></canvas>
     <div class="badge-fallback" aria-hidden="true">
       <div class="bn">Jiyu<br><span>Kim</span></div>
@@ -382,6 +385,48 @@
       });
       card.addEventListener('mouseleave', function () { tip.classList.remove('show'); });
     });
+  })();
+
+  // 카드 뒤 큰 글씨: Jiyu Kim → Product Designer → Explorer → Early bird → X-Man → 다시 Jiyu Kim
+  // 단어 길이가 달라서 바뀔 때마다 화면 폭에 맞춰 글자 크기를 정해요 (Jiyu Kim 크기가 최대)
+  (function () {
+    var box = document.getElementById('bigname');
+    if (!box) return;
+    var span = box.firstElementChild;
+    var words = [
+      { t: 'Jiyu Kim', hold: 4200 },
+      { t: 'Product Designer', hold: 2800 },
+      { t: 'Explorer', hold: 2200 },
+      { t: 'Early bird', hold: 2200 },
+      { t: 'X-Man', hold: 2200 }
+    ];
+    var i = 0, meter = document.createElement('canvas').getContext('2d');
+    function fit(text) {
+      var cs = getComputedStyle(box);
+      meter.font = cs.fontWeight + ' 100px ' + cs.fontFamily;
+      var w = meter.measureText(text).width - 5.5 * text.length;  // 자간(-0.055em × 100px)만큼 빼서 계산
+      var maxPx = window.innerWidth * 0.215;
+      var fitPx = (box.clientWidth * 0.94) / w * 100;
+      return Math.min(maxPx, fitPx);
+    }
+    function apply() { span.style.fontSize = fit(words[i].t) + 'px'; }
+    apply();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
+    window.addEventListener('resize', apply);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function next() {
+      span.classList.add('out');
+      setTimeout(function () {
+        i = (i + 1) % words.length;
+        span.textContent = words[i].t;
+        span.classList.remove('out'); span.classList.add('in');
+        apply();
+        void span.offsetWidth;            // 아래에서 올라오도록 시작 위치를 먼저 적용
+        span.classList.remove('in');
+        setTimeout(next, words[i].hold);
+      }, 450);
+    }
+    setTimeout(next, words[0].hold);
   })();
 
   // 서울 현재 시간
