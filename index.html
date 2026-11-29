@@ -116,13 +116,13 @@
 
   /* ---------- 케이스 스터디 ---------- */
   .section-title { margin: 0 0 24px; font-family: var(--sans); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #1e1e1e; }
-  .cases { display: flex; flex-direction: column; gap: 48px; }
+  /* 각 작업 사이를 선 하나로 나눠요 (박스 없음) */
+  .cases { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
   .case {
-    display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-    min-height: 480px; overflow: hidden;
-    border: 1px solid var(--line); border-radius: 24px; background: #fff;
+    display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 32px;
+    padding: 40px 0; border-top: 1px solid var(--line); background: #fff;
   }
-  .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 48px 32px 48px 64px; }
+  .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 16px 0 0; }
   /* 소개 아래 라벨 */
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
   .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; background: #f1f2f4; font-size: 12px; font-weight: 500; color: #515f6b; }
@@ -153,7 +153,7 @@
   a.case:hover .pill { background: #4f5463; }
   .pill.off { background: var(--pill-off); color: #f0f1f2; }
   .pill svg { width: 15px; height: 15px; }
-  .case-media { position: relative; overflow: hidden; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px; }
+  .case-media { position: relative; overflow: hidden; min-height: 440px; border-radius: 0; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px; }
   .case-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* 이미지 없을 때 보이는 폰 모양 자리 표시 */
   .phone {
@@ -197,9 +197,8 @@
     .hero { padding-top: 64px; padding-bottom: 72px; }
     .nav { grid-template-columns: 1fr auto; }
     .where { display: none; }
-    .cases { gap: 24px; }
-    .case { grid-template-columns: 1fr; min-height: 0; border-radius: 20px; }
-    .case-text { padding: 28px 24px 32px; }
+    .case { grid-template-columns: 1fr; gap: 20px; padding: 24px 0 32px; }
+    .case-text { padding: 0; }
     .case-text h3 { font-size: 26px; line-height: 34px; }
     .case-media { order: -1; min-height: 300px; padding: 24px; }
     .phone.b { transform: translateY(16px); }
