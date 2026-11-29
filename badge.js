@@ -165,7 +165,7 @@ async function start() {
   hwShadow.renderOrder = -2;
 
   const group = new THREE.Group();
-  group.add(shadow, hwShadow, sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
+  group.add(sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
   scene.add(group);
 
   // ---- 두 갈래 끈 (납작한 리본) ----
@@ -206,12 +206,81 @@ async function start() {
   const strapShadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: softEdge, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide }));
   strapShadow.position.set(0.24, -0.14, -0.6);
   strapShadow.frustumCulled = false;
-  scene.add(strapShadow);
 
   // ---- 물리: 끈 = 늘어날 때만 당기는 스프링, 카드 = 진자 ----
   const SPREAD = 0.75, DEPTH = 0.95;         // 위쪽 끈 간격(반), 평소 매달린 깊이
   const G = 9.8, K = 260, C = 5.5;          // 중력, 끈 탄성, 끈 감쇠
   const PEND = 1.45;                        // 진자 길이 (끈 만나는 점 ~ 카드 중심)
+
+  // ── 그림자: 샘 청처럼 '보이는 모양 그대로' 흐리게 깔아요 ──
+  // 끈·고리·카드 실루엣을 작은 해상도로 그린 뒤 블러 → 오른쪽 아래로 밀어 장면 뒤에 깔아요
+  const SH_SCALE = 0.25, SH_OPACITY = 0.2;
+  const rtS = new THREE.WebGLRenderTarget(1, 1, { samples: 4 }), rtA = new THREE.WebGLRenderTarget(1, 1), rtB = new THREE.WebGLRenderTarget(1, 1);
+  const silMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
+  const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+  fsQuad.frustumCulled = false;
+  const fsScene = new THREE.Scene(); fsScene.add(fsQuad);
+  const fsVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+  const blurMat = new THREE.ShaderMaterial({
+    uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } },
+    vertexShader: fsVert,
+    fragmentShader: `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+      void main(){
+        float w0 = .227027, w1 = .1945946, w2 = .1216216, w3 = .054054, w4 = .016216;
+        float a = texture2D(tex, vUv).a * w0;
+        a += (texture2D(tex, vUv + dir).a + texture2D(tex, vUv - dir).a) * w1;
+        a += (texture2D(tex, vUv + dir * 2.).a + texture2D(tex, vUv - dir * 2.).a) * w2;
+        a += (texture2D(tex, vUv + dir * 3.).a + texture2D(tex, vUv - dir * 3.).a) * w3;
+        a += (texture2D(tex, vUv + dir * 4.).a + texture2D(tex, vUv - dir * 4.).a) * w4;
+        gl_FragColor = vec4(0., 0., 0., a);
+      }`,
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending
+  });
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: { tex: { value: null }, sil: { value: null }, off: { value: new THREE.Vector2() }, op: { value: SH_OPACITY } },
+    vertexShader: fsVert,
+    // 화면 위 끝 밖은 맨 윗줄을 이어 써서 끈 그림자가 위에서 끊기지 않아요
+    // 투명 슬리브 너머로 그림자가 비쳐 카드가 탁해 보이지 않게, 물체가 있는 자리는 그림자를 빼요
+    fragmentShader: `uniform sampler2D tex; uniform sampler2D sil; uniform vec2 off; uniform float op; varying vec2 vUv;
+      void main(){
+        float a = texture2D(tex, clamp(vUv - off, vec2(0.), vec2(1.))).a;
+        a *= 1. - texture2D(sil, vUv).a;
+        gl_FragColor = vec4(0., 0., 0., a * op);
+      }`,
+    depthTest: false, depthWrite: false, transparent: true
+  });
+  const dbs = new THREE.Vector2();
+  function sizeShadow(ppu) {
+    renderer.getDrawingBufferSize(dbs);
+    const sw = Math.max(1, Math.round(dbs.x * SH_SCALE)), sh = Math.max(1, Math.round(dbs.y * SH_SCALE));
+    rtS.setSize(Math.max(1, Math.round(dbs.x * 0.5)), Math.max(1, Math.round(dbs.y * 0.5))); rtA.setSize(sw, sh); rtB.setSize(sw, sh);
+    // 그림자 거리(오른쪽·아래)는 카드 크기에 비례
+    const cssW = dbs.x / renderer.getPixelRatio(), cssH = dbs.y / renderer.getPixelRatio();
+    compMat.uniforms.off.value.set(0.2 * ppu / cssW, -0.22 * ppu / cssH);
+    shadowStep = 1.7;
+  }
+  let shadowStep = 1.7;
+  function renderAll() {
+    // 1) 실루엣
+    scene.overrideMaterial = silMat;
+    renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+    scene.overrideMaterial = null;
+    // 2) 블러 두 번 (가로·세로)
+    fsQuad.material = blurMat;
+    for (let i = 0; i < 2; i++) {
+      blurMat.uniforms.tex.value = i ? rtA.texture : rtS.texture; blurMat.uniforms.dir.value.set(shadowStep / rtA.width, 0);
+      renderer.setRenderTarget(rtB); renderer.render(fsScene, fsCam);
+      blurMat.uniforms.tex.value = rtB.texture; blurMat.uniforms.dir.value.set(0, shadowStep / rtA.height);
+      renderer.setRenderTarget(rtA); renderer.render(fsScene, fsCam);
+    }
+    // 3) 그림자 깔고 그 위에 장면
+    renderer.setRenderTarget(null);
+    fsQuad.material = compMat; compMat.uniforms.tex.value = rtA.texture; compMat.uniforms.sil.value = rtS.texture;
+    renderer.render(fsScene, fsCam);
+    renderer.autoClear = false; renderer.render(scene, camera); renderer.autoClear = true;
+  }
+
   let anchorL = new THREE.Vector3(), anchorR = new THREE.Vector3(), L0 = 1;
   const J = new THREE.Vector3(), V = new THREE.Vector3();   // 끈이 만나는 점, 속도
   let phi = 0, phiV = 0, twist = 0, twistV = 0, pitch = 0, pitchV = 0;
@@ -227,6 +296,7 @@ async function start() {
     const ppu = Math.min(201, w * 0.4);
     camera.position.z = (h / ppu) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.updateProjectionMatrix();
+    sizeShadow(ppu);
     const vh = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     view = { w: vh * camera.aspect, h: vh };
     // 넓은 화면: 콘텐츠 오른쪽 끝 근처에 매달고, 좁은 화면: 가운데
@@ -270,9 +340,28 @@ async function start() {
     drag = { offset: off, target: w, gx: THREE.MathUtils.clamp(lx / (SW / 2), -1, 1), gy: THREE.MathUtils.clamp((ly - CARD_CY) / (SH / 2), -1, 1) };
     document.body.classList.add('badge-grabbing');
   });
+  // 샘 청처럼: 마우스로 스치면 그 방향으로 살짝 흔들려요
+  let lastHover = null;
   window.addEventListener('pointermove', (e) => {
-    if (drag) { drag.target = toWorld(e); return; }
-    document.body.classList.toggle('badge-hover', hit(e));
+    if (drag) { drag.target = toWorld(e); lastHover = null; return; }
+    const over = hit(e);
+    document.body.classList.toggle('badge-hover', over);
+    if (e.pointerType === 'touch') return;
+    const w = toWorld(e), now = performance.now();
+    if (over && lastHover && now - lastHover.t < 80) {
+      const dt = Math.max(8, now - lastHover.t) / 1000;
+      const vx = THREE.MathUtils.clamp((w.x - lastHover.p.x) / dt, -12, 12);
+      const vy = THREE.MathUtils.clamp((w.y - lastHover.p.y) / dt, -12, 12);
+      // 스친 위치가 카드 중심에서 얼마나 떨어졌는지에 따라 비틀림 방향이 달라져요
+      const off = w.clone().sub(J), c = Math.cos(-phi), sn = Math.sin(-phi);
+      const ly = off.x * sn + off.y * c, lx = off.x * c - off.y * sn;
+      const lever = THREE.MathUtils.clamp((CARD_CY - ly) / (SH / 2), -1, 1);   // 아래쪽을 칠수록 크게 흔들려요
+      phiV += vx * 0.09 * (0.6 + 0.4 * Math.max(0, lever));
+      twistV += vx * 0.12 * THREE.MathUtils.clamp(-ly / SH, -1, 1) + vy * 0.05 * THREE.MathUtils.clamp(lx / (SW / 2), -1, 1);
+      pitchV += -vy * 0.06;
+      V.x += vx * 0.03;
+    }
+    lastHover = over ? { p: w, t: now } : null;
   });
   const release = () => { drag = null; document.body.classList.remove('badge-grabbing'); };
   window.addEventListener('pointerup', release);
@@ -359,10 +448,10 @@ async function start() {
     const sub = 8;
     for (let s = 0; s < sub; s++) step(dt / sub);
     drawStrap();
-    renderer.render(scene, camera);
+    renderAll();
     if (!reduce) requestAnimationFrame(frame);
   }
-  if (reduce) { J.set((anchorL.x + anchorR.x) / 2, anchorL.y - DEPTH, 0); drawStrap(); renderer.render(scene, camera); }
+  if (reduce) { J.set((anchorL.x + anchorR.x) / 2, anchorL.y - DEPTH, 0); drawStrap(); renderAll(); }
   else requestAnimationFrame(frame);
   wrap.classList.add('is-3d');
 }
@@ -425,17 +514,20 @@ function drawFront() {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   const P = 90;
   g.textBaseline = 'alphabetic';
+  // 이름이 카드 폭을 꽉 채우게: 더 넓은 단어(Jiyu) 기준으로 글자 크기를 맞춰요
   g.fillStyle = '#1e1e1e';
-  g.font = '600 230px Inter, "Pretendard Variable", sans-serif';
-  if ('letterSpacing' in g) g.letterSpacing = '-6px';
-  g.fillText('Jiyu', P - 8, 330);
-  g.fillStyle = '#9a9a9a';
-  g.fillText('Kim', P - 8, 530);
+  const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(g.measureText('Jiyu').width, g.measureText('Kim').width); };
+  let fs = 230;
+  fs = fs * (W - P * 2 + 16) / fitName(fs);
+  fitName(fs);
+  const top = P + fs * 0.74;
+  g.fillText('Jiyu', P - fs * 0.035, top);
+  g.fillText('Kim', P - fs * 0.035, top + fs * 0.98);
   if ('letterSpacing' in g) g.letterSpacing = '2px';
 
   const label = (t, y) => {
     g.fillStyle = '#8a8a8a';
-    g.font = '400 40px "Geist Mono", ui-monospace, monospace';
+    g.font = 'italic 400 40px "Geist Mono", ui-monospace, monospace';
     g.fillText(t.toUpperCase(), P, y);
   };
   const chip = (t, x, y) => {
