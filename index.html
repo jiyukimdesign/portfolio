@@ -108,11 +108,12 @@
 
   /* ---------- 소개 (mr-march.com 스타일) ---------- */
   .hero { padding-top: 104px; padding-bottom: 112px; }
-  .hero h1 { margin: 0; font-family: var(--serif); font-size: 52px; line-height: 60px; font-weight: 500; letter-spacing: 0; color: var(--head); }
+  /* Hi there / Selected Work: ericsin.com의 'Selected works'와 같은 설정 (Geist Mono 12px, 0.04em, 대문자) */
+  .hero h1 { margin: 0; font-family: var(--sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: #121212; }
   .hero p { margin: 16px 0 0; max-width: 540px; font-size: 20px; line-height: 30px; color: var(--body); word-break: keep-all; }
 
   /* ---------- 케이스 스터디 ---------- */
-  .section-title { margin: 0 0 32px; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: 0; color: var(--head); }
+  .section-title { margin: 0 0 16px; font-family: var(--sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: #121212; }
   .cases { display: flex; flex-direction: column; gap: 48px; }
   .case {
     display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
@@ -179,9 +180,7 @@
     .hero { padding-top: 64px; padding-bottom: 72px; }
     .nav { grid-template-columns: 1fr auto; }
     .where { display: none; }
-    .hero h1 { font-size: 36px; line-height: 44px; }
     .hero p { font-size: 17px; line-height: 27px; }
-    .section-title { font-size: 28px; line-height: 36px; margin-bottom: 20px; }
     .cases { gap: 24px; }
     .case { grid-template-columns: 1fr; min-height: 0; border-radius: 20px; }
     .case-text { padding: 28px 24px 32px; }
