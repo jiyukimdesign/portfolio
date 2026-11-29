@@ -427,7 +427,10 @@ async function start() {
         Tn.set(2 * u * (Q.x - A.x) + 2 * t * (B.x - Q.x), 2 * u * (Q.y - A.y) + 2 * t * (B.y - Q.y), 0).normalize();
         const nx = -Tn.y * STRAP_W / 2, ny = Tn.x * STRAP_W / 2;
         // 맨 위 점은 화면 밖으로 길게 늘려요 (보이진 않지만 그림자가 위에서 끊기지 않게)
-        const sx = k === 0 ? P.x - Tn.x * 1.2 : P.x, sy = k === 0 ? P.y - Tn.y * 1.2 : P.y;
+        // 카드를 높이 들면 끈 방향이 위를 향해서 늘린 부분이 화면 안으로 내려와요 → 항상 위쪽(바깥)으로만 늘려요
+        let ex = -Tn.x, ey = -Tn.y;
+        if (ey < 0.5) { ex = Math.sign(A.x - B.x || A.x || 1) * 0.5; ey = 1; const l = Math.hypot(ex, ey); ex /= l; ey /= l; }
+        const sx = k === 0 ? P.x + ex * 1.2 : P.x, sy = k === 0 ? P.y + ey * 1.2 : P.y;
         strapPos.set([sx - nx, sy - ny, P.z, sx + nx, sy + ny, P.z], o);
         // 그림자 폭은 그대로 두고, 고리 쪽 끝은 그림(alphaMap)으로 흐리게 사라지게 해요
         // 그림자가 화면 위 끝에서 뚝 끊겨 보이지 않게, 맨 위 점은 화면 밖까지 길게 늘려요
