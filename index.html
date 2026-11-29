@@ -204,6 +204,24 @@
   a.case:hover .phone.a { transform: translateY(-6px); }
   a.case:hover .phone.b { transform: translateY(18px); }
 
+  /* 비공개 작업: 누르면 소개 자리에 비밀번호 입력이 떠요 */
+  .unlock { display: none; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .case.is-unlocking .case-text p, .case.is-unlocking .tags { display: none; }
+  .case.is-unlocking .unlock { display: flex; animation: unlockIn .25s ease; }
+  .case.is-unlocking { cursor: default; }
+  @keyframes unlockIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .unlock-label { font-size: 16px; line-height: 24px; color: var(--body); }
+  .unlock-row { display: flex; align-items: center; gap: 6px; max-width: 320px; height: 44px; padding: 0 4px 0 16px; border: 1px solid #d9dce0; border-radius: 100px; background: #fff; transition: border-color .15s ease; }
+  .unlock-row:focus-within { border-color: #1e1e1e; }
+  .unlock-row input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; color: #1e1e1e; letter-spacing: .02em; }
+  .unlock-row input::placeholder { font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #a4a8b0; }
+  .unlock-row button { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 100px; background: #1e1e1e; color: #fff; cursor: pointer; }
+  .unlock-row button svg { width: 16px; height: 16px; }
+  .unlock-msg { min-height: 18px; font-size: 13px; line-height: 18px; color: #c4423b; }
+  .unlock-msg.ok { color: #2f7d4f; }
+  .unlock.shake .unlock-row { animation: shake .35s ease; border-color: #c4423b; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
 
   /* ---------- 저널 (Design every day 자리) ---------- */
   .journal { margin-top: 120px; text-align: center; }
@@ -330,15 +348,24 @@
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </div>
 
-      <a class="case" id="case-gratitude" href="#" data-cta="View case study" data-cta-kind="lock">
+      <div class="case" id="case-gratitude" data-cta="View case study" data-cta-kind="lock" data-private="gratitude" role="button" tabindex="0" aria-expanded="false" aria-controls="unlock-gratitude">
         <div class="case-text">
           <span class="mono">2024</span>
           <h3>감사일기<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="비공개" role="img"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></h3>
           <p>감사일기 서비스 프로토타입 기획 및 UX/UI 설계</p>
           <span class="tags"><span class="tag">Prototype</span><span class="tag">UX/UI</span></span>
+          <!-- 누르면 이 자리에 비밀번호 입력이 떠요. 비밀번호·글 주소는 아래 스크립트의 PRIVATE 에서 바꿔요 -->
+          <form class="unlock" id="unlock-gratitude" autocomplete="off" novalidate>
+            <label class="unlock-label" for="pw-gratitude">비밀번호를 입력하면 볼 수 있어요</label>
+            <span class="unlock-row">
+              <input id="pw-gratitude" type="password" inputmode="text" placeholder="Password" aria-describedby="pw-gratitude-msg">
+              <button type="submit" aria-label="열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+            </span>
+            <span class="unlock-msg" id="pw-gratitude-msg" role="status" aria-live="polite"></span>
+          </form>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
-      </a>
+      </div>
 
     </div>
 
@@ -389,6 +416,61 @@
         tip.style.setProperty('--y', (e.clientY + 12) + 'px');
       });
       card.addEventListener('mouseleave', function () { tip.classList.remove('show'); });
+    });
+  })();
+
+  // 비공개 작업(감사일기): 누르면 비밀번호 입력이 뜨고, 맞으면 글로 이동해요
+  // 비밀번호는 그대로 적지 않고 SHA-256 값으로 넣어요. 바꾸려면 터미널에서
+  //   printf '새비밀번호' | shasum -a 256
+  // 결과를 hash 에 넣고, url 에 글 주소를 넣으면 돼요. (지금 임시 비밀번호: 1234)
+  // 주의: 정적 사이트라 완전한 보안은 아니에요. 가볍게 가리는 용도예요.
+  (function () {
+    var PRIVATE = {
+      gratitude: { hash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', url: '' }
+    };
+    var tip = document.getElementById('cursor-tip');
+    function sha256(text) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      });
+    }
+    document.querySelectorAll('.case[data-private]').forEach(function (card) {
+      var conf = PRIVATE[card.getAttribute('data-private')];
+      var form = card.querySelector('.unlock'), input = form.querySelector('input'), msg = form.querySelector('.unlock-msg');
+      function open() {
+        if (card.classList.contains('is-unlocking')) return;
+        card.classList.add('is-unlocking'); card.setAttribute('aria-expanded', 'true');
+        tip.classList.remove('show');
+        setTimeout(function () { input.focus(); }, 30);
+      }
+      function close() {
+        card.classList.remove('is-unlocking'); card.setAttribute('aria-expanded', 'false');
+        input.value = ''; msg.textContent = ''; msg.classList.remove('ok');
+      }
+      card.addEventListener('click', function (e) { if (!form.contains(e.target)) open(); });
+      card.addEventListener('keydown', function (e) {
+        if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
+        if (e.key === 'Escape') { close(); card.focus(); }
+      });
+      // 열려 있는 동안엔 마우스 옆 'View case study'를 숨겨요
+      card.addEventListener('mouseenter', function () { if (card.classList.contains('is-unlocking')) tip.classList.remove('show'); });
+      card.addEventListener('mousemove', function () { if (card.classList.contains('is-unlocking')) tip.classList.remove('show'); });
+      document.addEventListener('click', function (e) { if (!card.contains(e.target) && card.classList.contains('is-unlocking')) close(); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!input.value) { input.focus(); return; }
+        sha256(input.value).then(function (h) {
+          if (h === conf.hash) {
+            msg.classList.add('ok');
+            if (conf.url) { msg.textContent = '열렸어요'; location.href = conf.url; }
+            else msg.textContent = '맞아요! 글은 곧 연결될 예정이에요';
+          } else {
+            msg.classList.remove('ok'); msg.textContent = '비밀번호가 맞지 않아요';
+            form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+            input.select();
+          }
+        });
+      });
     });
   })();
 
