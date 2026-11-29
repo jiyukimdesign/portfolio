@@ -46,7 +46,7 @@ async function start() {
   // ---- 크기 ----
   const CW = 1.3, CH = 1.84;                // 카드
   const SW = CW + 0.16, SH = CH + 0.46;      // 투명 케이스 (위쪽 칸에 구멍·홈)
-  const STRAP_W = 0.1;                      // 끈 너비
+  const STRAP_W = 0.13;                     // 끈 너비
   const TAIL = 0.26;                        // 두 갈래가 만난 뒤 한 줄로 내려오는 끈 길이
   const HW = 0.25;                          // 고리 부품 전체 높이 (D링 ~ 고리 끝)
   const SLEEVE_TOP = -(TAIL + HW);          // 끈 만나는 점 기준 케이스 윗변 위치
@@ -68,7 +68,7 @@ async function start() {
   // 앞면: 반들반들한 비닐 (주변 환경이 비쳐서 움직일 때 빛이 흘러요)
   const sleeve = new THREE.Mesh(
     new THREE.PlaneGeometry(SW, SH),
-    new THREE.MeshPhysicalMaterial({ map: sleeveTex, transparent: true, depthWrite: false, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.0, specularIntensity: 1 })
+    new THREE.MeshPhysicalMaterial({ map: sleeveTex, transparent: true, depthWrite: false, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2, specularIntensity: 1 })
   );
   sleeve.position.set(0, SLEEVE_TOP - SH / 2, 0.022);
   const sleeveBack = new THREE.Mesh(
@@ -77,12 +77,23 @@ async function start() {
   );
   sleeveBack.position.set(0, SLEEVE_TOP - SH / 2, -0.022);
   sleeveBack.renderOrder = -1;
+  // 비닐 광택: 카드가 기울고 비틀릴 때마다 빛 줄기가 표면을 미끄러지듯 지나가요
+  const sheenTex = new THREE.CanvasTexture(drawSheen());
+  sheenTex.wrapS = sheenTex.wrapT = THREE.RepeatWrapping;
+  sheenTex.colorSpace = THREE.SRGBColorSpace;
+  const sheenMask = new THREE.CanvasTexture(drawMask());
+  const sheen = new THREE.Mesh(
+    new THREE.PlaneGeometry(SW, SH),
+    new THREE.MeshBasicMaterial({ map: sheenTex, alphaMap: sheenMask, transparent: true, depthWrite: false, toneMapped: false })
+  );
+  sheen.position.set(0, SLEEVE_TOP - SH / 2, 0.026);
+  sheen.renderOrder = 2;
 
   // ---- 고리: 한 줄 끈 → D링 → 회전 고리 → 납작한 걸쇠 → 케이스 홈에 걸린 갈고리 ----
   const metal = new THREE.MeshStandardMaterial({ color: 0xe9ecef, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 });
   const strapMat = new THREE.MeshStandardMaterial({ color: 0x2b2d2a, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   const tailTex = new THREE.CanvasTexture(drawStitch()); tailTex.colorSpace = THREE.SRGBColorSpace;
-  const tail = new THREE.Mesh(new THREE.PlaneGeometry(STRAP_W, TAIL + 0.04),
+  const tail = new THREE.Mesh(new THREE.PlaneGeometry(STRAP_W * 0.85, TAIL + 0.04),
     new THREE.MeshStandardMaterial({ map: tailTex, roughness: 0.85, side: THREE.DoubleSide }));
   tail.position.set(0, -TAIL / 2 + 0.02, -0.005);
   // D링 (둥근 모서리 네모 고리)
@@ -113,7 +124,7 @@ async function start() {
   hook.rotation.set(Math.PI / 2, 0, 0); hook.position.set(0, stemBot, 0);
 
   const group = new THREE.Group();
-  group.add(sleeveBack, card, sleeve, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
+  group.add(sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
   scene.add(group);
 
   // ---- 두 갈래 끈 (납작한 리본) ----
@@ -132,12 +143,13 @@ async function start() {
   scene.add(strap);
 
   // ---- 물리: 끈 = 늘어날 때만 당기는 스프링, 카드 = 진자 ----
-  const SPREAD = 0.42, DEPTH = 1.25;         // 위쪽 끈 간격(반), 평소 매달린 깊이
+  const SPREAD = 0.75, DEPTH = 1.25;         // 위쪽 끈 간격(반), 평소 매달린 깊이
   const G = 9.8, K = 260, C = 5.5;          // 중력, 끈 탄성, 끈 감쇠
   const PEND = 1.45;                        // 진자 길이 (끈 만나는 점 ~ 카드 중심)
   let anchorL = new THREE.Vector3(), anchorR = new THREE.Vector3(), L0 = 1;
   const J = new THREE.Vector3(), V = new THREE.Vector3();   // 끈이 만나는 점, 속도
-  let phi = 0, phiV = 0, twist = 0, twistV = 0;
+  let phi = 0, phiV = 0, twist = 0, twistV = 0, pitch = 0, pitchV = 0;
+  const CARD_CY = SLEEVE_TOP - SH / 2;      // 끈 만나는 점 기준 카드 중심 높이
   let view = { w: 1, h: 1 }, ready = false;
 
   function layout() {
@@ -182,7 +194,10 @@ async function start() {
     if (!hit(e)) return;
     e.preventDefault();
     const w = toWorld(e);
-    drag = { offset: w.clone().sub(J), target: w };
+    // 카드의 어느 쪽을 잡았는지 (-1 ~ 1). 잡은 쪽이 앞으로 튀어나와서 비닐에 빛이 비쳐요
+    const off = w.clone().sub(J), c = Math.cos(-phi), sn = Math.sin(-phi);
+    const lx = off.x * c - off.y * sn, ly = off.x * sn + off.y * c;
+    drag = { offset: off, target: w, gx: THREE.MathUtils.clamp(lx / (SW / 2), -1, 1), gy: THREE.MathUtils.clamp((ly - CARD_CY) / (SH / 2), -1, 1) };
     document.body.classList.add('badge-grabbing');
   });
   window.addEventListener('pointermove', (e) => {
@@ -223,8 +238,13 @@ async function start() {
     // 카드 흔들림 (진자) + 비틀림
     phiV += (-(G / PEND) * Math.sin(phi) - (accX / PEND) * Math.cos(phi) - phiV * 3.2) * dt;
     phi += phiV * dt;
-    twistV += (-twist * 18 - twistV * 1.6 + accX * 0.035) * dt;
+    // 잡고 있는 동안: 잡은 쪽이 앞으로(카메라 쪽으로) 기울어요. 놓으면 원래대로 돌아오며 흔들려요
+    const tTwist = drag ? -drag.gx * 0.75 : 0;
+    const tPitch = drag ? -drag.gy * 0.45 + THREE.MathUtils.clamp(V.y * 0.06, -0.25, 0.25) : 0;
+    twistV += (-(twist - tTwist) * 18 - twistV * 1.6 + accX * 0.035) * dt;
     twist = THREE.MathUtils.clamp(twist + twistV * dt, -1.1, 1.1);
+    pitchV += (-(pitch - tPitch) * 22 - pitchV * 2.4 - (drag ? 0 : V.y * 0.02)) * dt;
+    pitch = THREE.MathUtils.clamp(pitch + pitchV * dt, -0.7, 0.7);
   }
 
   // 끈 모양: 팽팽하면 곧게, 느슨하면 아래로 처지게
@@ -248,7 +268,10 @@ async function start() {
     strapGeo.attributes.position.needsUpdate = true;
     strapGeo.computeVertexNormals();
     group.position.copy(J);
-    group.rotation.set(0, twist, phi);
+    group.rotation.set(pitch, twist, phi, 'ZYX');
+    sheenTex.offset.set(0.18 + twist * 0.55 + phi * 0.25, pitch * 0.6);
+    // 많이 기울수록 광택이 또렷해져요
+    sheen.material.opacity = 0.35 + Math.min(1, Math.abs(twist) * 1.6 + Math.abs(pitch) * 1.6 + Math.abs(phi) * 2) * 0.65;
   }
 
   let last = performance.now();
@@ -264,6 +287,33 @@ async function start() {
   if (reduce) { J.set((anchorL.x + anchorR.x) / 2, anchorL.y - DEPTH, 0); drawStrap(); renderer.render(scene, camera); }
   else requestAnimationFrame(frame);
   wrap.classList.add('is-3d');
+}
+
+// ---- 비닐 광택 줄기 (밝은 띠 + 옅은 회색 띠) ----
+function drawSheen() {
+  const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, S, S);
+  g.save(); g.translate(S / 2, S / 2); g.rotate(-0.5); g.translate(-S, -S);
+  const band = (x, w, color) => {
+    const gr = g.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(x, 0, w, S * 2);
+  };
+  band(S * 0.45, S * 0.6, 'rgba(150,155,165,0.13)');
+  band(S * 0.68, S * 0.16, 'rgba(255,255,255,0.75)');
+  band(S * 1.2, S * 0.3, 'rgba(150,155,165,0.08)');
+  g.restore();
+  return c;
+}
+
+// 광택이 케이스 밖으로 안 나가게 자르는 모양
+function drawMask() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 400;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 256, 400);
+  g.fillStyle = '#fff'; round(g, 3, 3, 250, 394, 10); g.fill();
+  return c;
 }
 
 // ---- 한 줄로 내려오는 끈 (박음질 두 줄) ----
