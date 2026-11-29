@@ -49,13 +49,13 @@
   a { color: inherit; text-decoration: none; }
   img { display: block; max-width: 100%; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--edge); }
-  .mono { font-family: var(--mono); font-size: 12px; line-height: 20px; text-transform: uppercase; letter-spacing: .02em; color: var(--body); }
+  .mono { font-family: var(--mono); font-size: 12px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; color: var(--body); }
 
   /* ---------- 상단 메뉴 (andreavollendorf.com 스타일) ---------- */
   .nav {
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 16px;
     max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
-    font-family: var(--nav-font); font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: uppercase;
+    font-family: var(--nav-font); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase;  /* ericsin.com과 같은 자간 (12px에 0.48px) */
   }
   .nav .menu { justify-self: end; }
   /* 왼쪽: 이름 + 아래에서 바뀌는 역할 */
@@ -74,7 +74,7 @@
     all: unset; box-sizing: border-box; cursor: pointer;
     display: flex; align-items: center; gap: 4px;
     height: 16px; padding: 0; border-radius: 4px;
-    font-family: var(--nav-font); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--nav);
+    font-family: var(--nav-font); font-size: 12px; font-weight: 400; letter-spacing: .04em; color: var(--nav);
     transition: background .15s ease, color .15s ease;
   }
   .menu .top:hover, .menu li:hover > .top, .menu .top[aria-expanded="true"] { color: rgba(0, 0, 0, .85); }
@@ -108,11 +108,11 @@
 
   /* ---------- 소개 (mr-march.com 스타일) ---------- */
   .hero { padding-top: 104px; padding-bottom: 112px; }
-  .hero h1 { margin: 0; font-family: var(--serif); font-size: 52px; line-height: 60px; font-weight: 500; letter-spacing: -.02em; color: var(--head); }
+  .hero h1 { margin: 0; font-family: var(--serif); font-size: 52px; line-height: 60px; font-weight: 500; letter-spacing: 0; color: var(--head); }
   .hero p { margin: 16px 0 0; max-width: 540px; font-size: 20px; line-height: 30px; color: var(--body); word-break: keep-all; }
 
   /* ---------- 케이스 스터디 ---------- */
-  .section-title { margin: 0 0 32px; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -.01em; color: var(--head); }
+  .section-title { margin: 0 0 32px; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: 0; color: var(--head); }
   .cases { display: flex; flex-direction: column; gap: 48px; }
   .case {
     display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
@@ -127,7 +127,7 @@
     align-self: flex-start; margin-top: 24px;
     display: inline-flex; align-items: center; gap: 8px;
     height: 40px; padding: 0 16px; border-radius: 100px;
-    background: var(--pill); color: #fff; font-size: 15px;
+    background: var(--pill); color: #fff; font-size: 15px; letter-spacing: .02em;
     transition: background .15s ease;
   }
   a.case:hover .pill { background: #4f5463; }
@@ -163,7 +163,7 @@
   /* ---------- 푸터 (andreavollendorf.com 스타일) ---------- */
   .foot { margin-top: 160px; border-top: 1px solid #ececec; }
   .foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
-  .foot .copy { font-family: var(--ui); font-size: 12px; color: rgba(0, 0, 0, .5); }
+  .foot .copy { font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: rgba(0, 0, 0, .5); }
   .foot .icons { display: flex; align-items: center; gap: 14px; }
   .foot .icons a { display: flex; color: rgba(0, 0, 0, .5); transition: color .15s ease; }
   .foot .icons a:hover { color: rgba(0, 0, 0, .85); }
