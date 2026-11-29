@@ -123,7 +123,24 @@
     border: 1px solid var(--line); border-radius: 24px; background: #fff;
   }
   .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 48px 32px 48px 64px; }
-  .case-text .yr { margin-left: 12px; padding-left: 12px; border-left: 1px solid #d5d8dc; }
+  /* 소개 아래 라벨 */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 6px; background: #f1f2f4; font-size: 12px; font-weight: 500; color: #515f6b; }
+  /* 카드에 마우스를 올리면 마우스 옆에 뜨는 버튼 */
+  .case { cursor: pointer; }
+  .case[data-cta-kind="off"] { cursor: default; }
+  .case-text h3 .lock { width: 18px; height: 18px; margin-left: 8px; vertical-align: 1px; color: #9aa1a9; }
+  .cursor-tip {
+    position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 100px;
+    background: var(--pill); color: #fff; font-size: 14px; letter-spacing: .02em; white-space: nowrap;
+    opacity: 0; transform: translate(var(--x, 0), var(--y, 0)) scale(.85); transform-origin: left center;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .cursor-tip.show { opacity: 1; transform: translate(var(--x, 0), var(--y, 0)) scale(1); }
+  .cursor-tip.off { background: var(--pill-off); color: #f0f1f2; }
+  .cursor-tip svg { width: 14px; height: 14px; }
+  @media (hover: none) { .cursor-tip { display: none; } }
   .case-text h3 { margin: 2px 0 0; font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: -.01em; color: var(--head); }
   .case-text p { margin: 0; font-size: 16px; line-height: 24px; color: var(--body); word-break: keep-all; }
   .pill {
@@ -248,54 +265,52 @@
     <div class="cases">
 
       <!-- TODO: 각 href를 케이스 스터디 주소로 바꾸기. 이미지가 생기면 .case-media 안에 <img src="images/파일.jpg" alt="">를 넣으면 폰 자리 표시 대신 보여요 -->
-      <a class="case" id="case-place" href="#">
+      <a class="case" id="case-place" href="#" data-cta="View case study">
         <div class="case-text">
-          <span class="mono">Case Study · 로컬 여행 리뷰<span class="yr">2025</span></span>
+          <span class="mono">2025</span>
           <h3>장소 리뷰 신뢰도 개선</h3>
           <p>장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계</p>
-          <span class="pill">View case study</span>
+          <span class="tags"><span class="tag">Case Study</span><span class="tag">로컬 여행 리뷰</span></span>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </a>
 
-      <a class="case" id="case-actively" href="#">
+      <a class="case" id="case-actively" href="#" data-cta="View case study">
         <div class="case-text">
-          <span class="mono">실무 · CES 2023<span class="yr">2022</span></span>
+          <span class="mono">2022</span>
           <h3>Actively</h3>
           <p>탐험 완주율 45% → 80% 시작과 종료 플로우 재설계</p>
-          <span class="pill">View case study</span>
+          <span class="tags"><span class="tag">실무</span><span class="tag">CES 2023</span></span>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </a>
 
-      <a class="case" id="case-flect" href="#">
+      <a class="case" id="case-flect" href="#" data-cta="View case study">
         <div class="case-text">
-          <span class="mono">실무 · 3개국 출시 · MVP<span class="yr">2022</span></span>
+          <span class="mono">2022</span>
           <h3>FLECT</h3>
           <p>지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계</p>
-          <span class="pill">View case study</span>
+          <span class="tags"><span class="tag">실무</span><span class="tag">3개국 출시</span><span class="tag">MVP</span></span>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </a>
 
-      <div class="case" id="case-ai">
+      <div class="case" id="case-ai" data-cta="Coming soon" data-cta-kind="off">
         <div class="case-text">
-          <span class="mono">AI · Claude Code<span class="yr">2026</span></span>
+          <span class="mono">2026</span>
           <h3>AI 프로젝트</h3>
           <p>추후 추가 예정</p>
-          <span class="pill off">Coming soon</span>
+          <span class="tags"><span class="tag">AI</span><span class="tag">Claude Code</span></span>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </div>
 
-      <a class="case" id="case-gratitude" href="#">
+      <a class="case" id="case-gratitude" href="#" data-cta="View case study" data-cta-kind="lock">
         <div class="case-text">
-          <span class="mono">Prototype · UX/UI<span class="yr">2024</span></span>
-          <h3>감사일기</h3>
+          <span class="mono">2024</span>
+          <h3>감사일기<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="비공개" role="img"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></h3>
           <p>감사일기 서비스 프로토타입 기획 및 UX/UI 설계</p>
-          <span class="pill">View case study
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="비공개" role="img"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </span>
+          <span class="tags"><span class="tag">Prototype</span><span class="tag">UX/UI</span></span>
         </div>
         <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </a>
@@ -328,7 +343,30 @@
   </div>
 </footer>
 
+<span class="cursor-tip" id="cursor-tip" aria-hidden="true"></span>
+
 <script>
+  // 케이스 카드: 마우스를 올리면 마우스 옆에 'View case study'(또는 Coming soon)가 따라다녀요
+  (function () {
+    var tip = document.getElementById('cursor-tip');
+    var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    document.querySelectorAll('.case[data-cta]').forEach(function (card) {
+      card.addEventListener('mouseenter', function () {
+        var kind = card.getAttribute('data-cta-kind') || '';
+        tip.innerHTML = '';
+        tip.appendChild(document.createTextNode(card.getAttribute('data-cta')));
+        if (kind === 'lock') tip.insertAdjacentHTML('beforeend', LOCK);
+        tip.classList.toggle('off', kind === 'off');
+        tip.classList.add('show');
+      });
+      card.addEventListener('mousemove', function (e) {
+        tip.style.setProperty('--x', (e.clientX + 16) + 'px');
+        tip.style.setProperty('--y', (e.clientY + 12) + 'px');
+      });
+      card.addEventListener('mouseleave', function () { tip.classList.remove('show'); });
+    });
+  })();
+
   // 서울 현재 시간
   (function () {
     var el = document.getElementById('clock');
