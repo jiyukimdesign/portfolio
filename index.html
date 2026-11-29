@@ -125,7 +125,7 @@
 
   /* ---------- 목걸이 ID 카드 (badge.js) ---------- */
   /* 페이지 가운데에서 내려와요. 메뉴 아래까지 덮지만 클릭은 그대로 통과해요 */
-  .badge { position: relative; width: 100%; height: 880px; margin-top: -84px; margin-bottom: calc(5vw + 64px); z-index: 5; pointer-events: none; }
+  .badge { position: relative; width: 100%; height: 880px; margin-top: -92px; margin-bottom: calc(5vw + 64px); z-index: 5; pointer-events: none; }
   .badge canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; }
   /* 카드 뒤에 깔리는 아주 큰 이름 */
   .bigname {
@@ -157,7 +157,7 @@
   .badge canvas { opacity: 0; transition: opacity .5s ease; }
   .badge.is-3d canvas { opacity: 1; }
   @media (max-width: 760px) {
-    .badge { height: 700px; margin-top: -76px; }
+    .badge { height: 700px; margin-top: -84px; }
     .badge-fallback { top: 230px; margin-left: -100px; width: 200px; height: 290px; }
     .badge-fallback::before { height: 230px; }
   }
@@ -267,7 +267,9 @@
 
 
   /* ---------- 언어·화면 모드 (시간 아래) ---------- */
-  .prefs { display: flex; flex-direction: column; margin-top: 16px; }
+  /* 상단 높이가 늘지 않게 시간 아래에 띄워 둬요 (늘어나면 카드 끈 위에 빈 틈이 생겨요) */
+  .where { position: relative; }
+  .prefs { position: absolute; left: 0; top: 100%; display: flex; flex-direction: column; margin-top: 16px; white-space: nowrap; }
   .seg { display: flex; align-items: center; gap: 6px; height: 16px; color: var(--faint); }
   .seg button {
     all: unset; box-sizing: border-box; cursor: pointer; position: relative;
@@ -278,7 +280,6 @@
   .seg button:hover { color: var(--nav); }
   .seg button[aria-pressed="true"] { color: var(--ink); }
   .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
-  :lang(ko) .bigname { letter-spacing: -.035em; }
 
   :root { --ink: #111111; --faint: rgba(0, 0, 0, .32); }
 
