@@ -164,6 +164,8 @@
     color: rgba(255, 255, 255, .55); font-size: 13px; text-align: center; padding: 12px;
     transition: transform .4s ease;
   }
+  .phone:has(img) { width: 180px; padding: 0; overflow: hidden; background: #111; }
+  .phone img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
   .phone.b { transform: translateY(24px); }
   a.case:hover .phone.a { transform: translateY(-6px); }
   a.case:hover .phone.b { transform: translateY(18px); }
@@ -203,6 +205,7 @@
     .case-media { order: -1; min-height: 300px; padding: 24px; }
     .phone.b { transform: translateY(16px); }
     .phone { width: 110px; border-radius: 20px; }
+    .phone:has(img) { width: 124px; }
     .journal { margin-top: 88px; }
     .post { width: 240px; }
     .foot { margin-top: 112px; }
@@ -271,7 +274,7 @@
           <p>장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계</p>
           <span class="tags"><span class="tag">Case Study</span><span class="tag">로컬 여행 리뷰</span></span>
         </div>
-        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+        <div class="case-media"><span class="phone a"><img src="images/place-review-local.webp" alt="현지인 리뷰만 걸러 본 장소 리뷰 화면" loading="lazy" width="600"></span><span class="phone b"><img src="images/place-review-all.webp" alt="현지인·여행객 리뷰가 함께 보이는 장소 리뷰 화면" loading="lazy" width="600"></span></div>
       </a>
 
       <a class="case" id="case-actively" href="#" data-cta="View case study">
@@ -281,7 +284,7 @@
           <p>탐험 완주율 45% → 80% 시작과 종료 플로우 재설계</p>
           <span class="tags"><span class="tag">실무</span><span class="tag">CES 2023</span></span>
         </div>
-        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+        <div class="case-media"><span class="phone a"><img src="images/actively-map.webp" alt="지도에서 탐험을 시작하는 Actively 홈 화면" loading="lazy" width="600"></span><span class="phone b"><img src="images/actively-record.webp" alt="탐험을 마친 뒤 기록이 저장된 화면" loading="lazy" width="600"></span></div>
       </a>
 
       <a class="case" id="case-flect" href="#" data-cta="View case study">
@@ -291,7 +294,7 @@
           <p>지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계</p>
           <span class="tags"><span class="tag">실무</span><span class="tag">3개국 출시</span><span class="tag">MVP</span></span>
         </div>
-        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+        <div class="case-media"><span class="phone a"><img src="images/flect-camera.webp" alt="캐릭터와 함께 찍는 FLECT AR 카메라 화면" loading="lazy" width="600"></span><span class="phone b"><img src="images/flect-levelup.webp" alt="캐릭터가 레벨업하며 새 AR 필터가 열리는 화면" loading="lazy" width="600"></span></div>
       </a>
 
       <div class="case" id="case-ai" data-cta="Coming soon" data-cta-kind="off">
