@@ -8,438 +8,374 @@
 <meta name="description" content="사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너 김지유의 포트폴리오.">
 <meta property="og:title" content="Jiyu Kim | Product Designer">
 <meta property="og:description" content="사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너 김지유의 포트폴리오.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  /* Geist Mono (Vercel, SIL Open Font License, fonts/Geist-OFL-LICENSE.txt) */
+  @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  /* 한글이 섞인 문장용: 띄어쓰기와 쉼표·마침표는 Pretendard로 빼서 한글 사이가 벌어져 보이지 않게 해요 */
+  @font-face { font-family: "Geist Mono KR"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+    unicode-range: U+0021-002B, U+002D, U+002F-007E, U+00A0-024F, U+2010-2027, U+2030-205E, U+2190-21FF, U+2122; }
   :root {
     --bg: #ffffff;
-    --text: #1a1a1a;
-    --strong: #111111;
-    --muted: #6b6b6b;
-    --faint: #767676;
-    --line: #ededed;
-    --soft: #f3f3f3;
-    --panel: #f7f7f7;
-    --accent: #b8410f;
-    --accent-bg: #fff3ee;
-    --accent-line: #f6d3c6;
-    --green: #1f9d63;
+    --head: #253746;      /* 제목 */
+    --body: #515f6b;      /* 본문 */
+    --nav: rgba(0, 0, 0, .55);
+    --line: #e8eaed;
+    --panel: #f0f1f2;     /* 카드 오른쪽 이미지 영역 */
+    --pill: #686e7d;      /* 버튼 */
+    --pill-off: #a4a8b0;  /* Coming soon 버튼 */
+    --dark: #2c2e35;      /* 푸터 */
+    --edge: 32px;
+    --max: 1024px;
+    /* 영어는 전부 Geist Mono, 한글은 Geist Mono에 없어서 자동으로 Pretendard로 보여요 */
+    --sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
+    --mono: var(--sans);
+    --serif: var(--sans);
+    --ui: var(--sans);
+    --nav-font: var(--sans);
+    --kr: "Geist Mono KR", "Pretendard Variable", Pretendard, ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
-    color: var(--text);
-    font-family: Inter, "Noto Sans KR", system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 1.625;
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: inherit; text-decoration: none; transition: color .15s ease; }
-  a:hover { color: var(--muted); }
-  main {
-    max-width: 576px;
-    margin: 0 auto;
-    padding: 20vh 16px 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--edge); }
+  .mono { font-family: var(--mono); font-size: 12px; line-height: 20px; text-transform: uppercase; letter-spacing: .02em; color: var(--body); }
 
-  /* Header */
-  .name-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-  h1 {
-    margin: 0;
-    font-family: "Instrument Serif", Georgia, serif;
-    font-weight: 400;
-    font-size: 28px;
-    line-height: 1.6;
-    color: var(--strong);
+  /* ---------- 상단 메뉴 (andreavollendorf.com 스타일) ---------- */
+  .nav {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 16px;
+    max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
+    font-family: var(--nav-font); font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: uppercase;
   }
-  .pron { font-size: 11px; letter-spacing: .05em; color: var(--faint); }
-  .role {
-    position: relative;
-    display: block;
-    width: 98px;
-    height: 22px;
-    margin-top: 2px;
-    border-radius: 4px;
-    background: var(--soft);
-    font-size: 11px;
-    line-height: 22px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    transition: width .45s cubic-bezier(.4, 0, .2, 1);
+  .nav .menu { justify-self: end; }
+  /* 왼쪽: 이름 + 아래에서 바뀌는 역할 */
+  .brand { justify-self: start; display: flex; flex-direction: column; }
+  .brand .name { font-weight: 500; color: rgba(0, 0, 0, .85); }
+  .role { display: inline-grid; color: var(--nav); }
+  .role span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .4s ease, filter .4s ease, transform .4s ease; }
+  .role span.out-up { opacity: 0; filter: blur(3px); transform: translateY(-5px); }
+  .role span.out-down { opacity: 0; filter: blur(3px); transform: translateY(5px); }
+  /* 가운데: 위치 + 서울 시간 */
+  .where { text-align: left; color: var(--nav); font-variant-numeric: tabular-nums; }
+  /* 오른쪽: 세로 메뉴 */
+  .menu { display: flex; flex-direction: column; align-items: flex-start; gap: 0; list-style: none; margin: 0; padding: 0; }
+  .menu > li { position: relative; }
+  .menu a.top, .menu button.top {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    height: 16px; padding: 0; border-radius: 4px;
+    font-family: var(--nav-font); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--nav);
+    transition: background .15s ease, color .15s ease;
   }
-  .role span {
-    position: absolute;
-    left: 8px;
-    top: 0;
-    transition: opacity .4s ease, filter .4s ease, transform .4s ease;
-  }
-  .role span.out-up { opacity: 0; filter: blur(4px); transform: translateY(-6px); }
-  .role span.out-down { opacity: 0; filter: blur(4px); transform: translateY(6px); }
-  .bio { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
-  .bio p { margin: 0; }
-  .bio .sub { color: var(--muted); }
-  .dot {
-    display: inline-block;
-    width: 7px; height: 7px;
-    margin-right: 8px;
-    border-radius: 999px;
-    background: var(--green);
-    box-shadow: 0 0 0 3px rgba(31, 157, 99, .15);
-    vertical-align: 1px;
-  }
+  .menu .top:hover, .menu li:hover > .top, .menu .top[aria-expanded="true"] { color: rgba(0, 0, 0, .85); }
+  .menu .top:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .menu .top svg { transition: transform .2s ease; }
+  .menu li:hover > .top svg, .menu .top[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-  /* Contact */
-  .contact { display: flex; flex-direction: column; gap: 8px; }
-  .contact form {
-    display: flex; flex-direction: column; gap: 4px;
-    padding: 4px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+  .drop {
+    text-transform: none; font-family: var(--ui); letter-spacing: -.01em;
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 20;
+    min-width: 260px; padding: 6px;
+    background: #fff; border: 1px solid #ececec; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .08);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .15s ease, transform .15s ease, visibility .15s;
   }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 6px; }
-  .icons, .actions { display: flex; flex-wrap: wrap; gap: 2px; }
-  .icons a { display: flex; align-items: center; padding: 6px; border-radius: 6px; color: var(--faint); }
-  .icons a:hover { color: var(--text); }
-  .actions a { display: flex; align-items: center; gap: 5px; padding: 4px 6px; font-size: 11px; color: var(--muted); }
-  .actions a:hover { color: var(--text); }
-  .field { position: relative; display: flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
-  .field textarea {
-    flex: 1; min-width: 0;
-    resize: none; border: 0; outline: none; background: transparent;
-    padding: 12px 48px 12px 14px;
-    font: inherit; font-size: 12px; line-height: 20px; color: var(--text);
-  }
-  .field textarea::placeholder { color: #9a9a9a; }
-  .field:focus-within { border-color: #d6d6d6; }
-  .send {
-    position: absolute; right: 8px; bottom: 8px;
-    width: 28px; height: 28px;
-    border: 0; border-radius: 999px;
-    background: var(--text); color: #fff;
+  /* 마우스를 올리면 열려요 (키보드로 들어오거나 터치로 누를 때도 열려요) */
+  .drop::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+  .menu li:hover > .drop, .menu li:focus-within > .drop, .drop.open { opacity: 1; visibility: visible; transform: none; }
+  .drop a { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; }
+  .drop a:hover { background: #f6f6f7; }
+  .drop .ic {
+    flex: none; width: 40px; height: 40px; border-radius: 8px;
+    border: 1px solid #ececec; background: #fafafa;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: opacity .15s ease;
+    font-size: 13px; font-weight: 600; color: #6b6b6b;
   }
-  .send:hover { opacity: .8; }
-  .note { margin: 0; padding: 0 8px; text-align: center; font-size: 11px; color: var(--faint); }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .drop .t { display: block; font-size: 13px; font-weight: 600; color: #111; line-height: 1.3; }
+  .drop .s { display: block; font-size: 12px; color: #8a8a8a; line-height: 1.4; }
+  .drop .lock { width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; color: #9a9a9a; }
 
-  /* Work */
-  h2 { margin: 0 0 8px; font-size: 15px; font-weight: 500; color: #333; }
-  .work { display: flex; flex-direction: column; gap: 4px; }
-  .item { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; }
-  .logo {
-    flex: none; width: 24px; height: 24px; margin-top: 2px;
-    border-radius: 6px; background: var(--soft);
+  /* ---------- 소개 (mr-march.com 스타일) ---------- */
+  .hero { padding-top: 104px; padding-bottom: 112px; }
+  .hero h1 { margin: 0; font-family: var(--serif); font-size: 52px; line-height: 60px; font-weight: 500; letter-spacing: -.02em; color: var(--head); }
+  .hero p { margin: 16px 0 0; max-width: 540px; font-size: 20px; line-height: 30px; color: var(--body); word-break: keep-all; }
+
+  /* ---------- 케이스 스터디 ---------- */
+  .section-title { margin: 0 0 32px; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: -.01em; color: var(--head); }
+  .cases { display: flex; flex-direction: column; gap: 48px; }
+  .case {
+    display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    min-height: 480px; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 24px; background: #fff;
+  }
+  .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 48px 32px 48px 64px; }
+  .case-text .yr { margin-left: 12px; padding-left: 12px; border-left: 1px solid #d5d8dc; }
+  .case-text h3 { margin: 2px 0 0; font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: -.01em; color: var(--head); }
+  .case-text p { margin: 0; font-size: 16px; line-height: 24px; color: var(--body); word-break: keep-all; }
+  .pill {
+    align-self: flex-start; margin-top: 24px;
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 16px; border-radius: 100px;
+    background: var(--pill); color: #fff; font-size: 15px;
+    transition: background .15s ease;
+  }
+  a.case:hover .pill { background: #4f5463; }
+  .pill.off { background: var(--pill-off); color: #f0f1f2; }
+  .pill svg { width: 15px; height: 15px; }
+  .case-media { position: relative; overflow: hidden; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px; }
+  .case-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* 이미지 없을 때 보이는 폰 모양 자리 표시 */
+  .phone {
+    width: 150px; aspect-ratio: 9 / 19.5; border-radius: 26px;
+    background: #2f3138; box-shadow: 0 0 0 4px #1d1f24, 0 18px 40px rgba(0, 0, 0, .18);
     display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 600; color: #4a4a4a;
+    color: rgba(255, 255, 255, .55); font-size: 13px; text-align: center; padding: 12px;
+    transition: transform .4s ease;
   }
-  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .title { font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--strong); }
-  .tag {
-    padding: 2px 4px;
-    border: 1px solid var(--accent-line); border-radius: 3px;
-    background: var(--accent-bg);
-    font-size: 8px; line-height: 1; font-weight: 500; letter-spacing: .08em;
-    color: var(--accent);
-  }
-  .desc { font-size: 13px; color: var(--muted); }
-  .meta { font-size: 12px; color: var(--faint); }
-  .date { flex: none; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .item:hover .title { color: var(--muted); }
-  .item:hover .date { color: var(--muted); }
-  .more { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+  .phone.b { transform: translateY(24px); }
+  a.case:hover .phone.a { transform: translateY(-6px); }
+  a.case:hover .phone.b { transform: translateY(18px); }
 
-  /* Journal */
-  .journal { display: flex; flex-direction: column; }
-  .journal[hidden] { display: none; }
-  .journal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .journal-list a {
-    display: flex; align-items: baseline; gap: 16px;
-    padding: 9px 0;
-  }
-  .journal-list li + li a { border-top: 1px solid #efefef; }
-  .journal-list .t { flex: 1; min-width: 0; font-size: 14px; color: var(--strong); }
-  .journal-list a:hover .t { color: var(--muted); }
-  .journal-list .d { flex: none; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .journal .more { margin-top: 10px; }
 
-  /* Experience / Education */
-  .history {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 32px 40px;
-    padding-top: 24px;
-    border-top: 1px solid #efefef;
-  }
-  .history h2 { margin: 0 0 12px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-  .history ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5; }
-  .history li { display: flex; flex-direction: column; }
-  .history .yr { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  /* ---------- 저널 (Design every day 자리) ---------- */
+  .journal { margin-top: 120px; text-align: center; }
+  .journal h2 { margin: 2px 0 0; font-size: 36px; line-height: 44px; font-weight: 400; color: var(--head); }
+  .journal p.lead { margin: 8px auto 0; max-width: 480px; word-break: keep-all; }
+  .journal .pill { align-self: auto; margin-top: 20px; }
+  .rail { display: flex; gap: 16px; margin-top: 48px; overflow-x: auto; padding: 0 var(--edge) 8px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .post { flex: none; width: 288px; padding: 8px 8px 16px; border-radius: 16px; background: #f5f6f7; text-align: left; }
+  .post .thumb { aspect-ratio: 4 / 3; border-radius: 10px; background: #e4e6e9; }
+  .post .t { margin: 12px 4px 0; font-size: 17px; line-height: 26px; color: var(--head); }
+  .post .d { margin: 2px 4px 0; font-size: 12px; line-height: 18px; color: var(--body); }
 
-  /* Footer */
-  .foot {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-    margin-top: 24px; padding-top: 20px;
-    border-top: 1px solid #efefef;
-    font-size: 11px; color: var(--faint);
-  }
+  /* ---------- 푸터 (andreavollendorf.com 스타일) ---------- */
+  .foot { margin-top: 160px; border-top: 1px solid #ececec; }
+  .foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; padding-bottom: 20px; }
+  .foot .copy { font-family: var(--ui); font-size: 12px; color: rgba(0, 0, 0, .5); }
+  .foot .icons { display: flex; align-items: center; gap: 14px; }
+  .foot .icons a { display: flex; color: rgba(0, 0, 0, .5); transition: color .15s ease; }
+  .foot .icons a:hover { color: rgba(0, 0, 0, .85); }
 
+  /* 한글이 들어가는 글은 영어만 Geist Mono, 한글과 띄어쓰기는 Pretendard */
+  .hero p, .case-text h3, .case-text p, .case-text .mono, .journal p.lead, .post .t, .post .d, .drop .t, .drop .s { font-family: var(--kr); }
+
+  /* ---------- 모바일 ---------- */
+  @media (max-width: 760px) {
+    :root { --edge: 16px; }
+    .nav { padding-top: 16px; padding-bottom: 16px; }
+    .drop { right: -8px; min-width: 240px; }
+    .hero { padding-top: 64px; padding-bottom: 72px; }
+    .nav { grid-template-columns: 1fr auto; }
+    .where { display: none; }
+    .hero h1 { font-size: 36px; line-height: 44px; }
+    .hero p { font-size: 17px; line-height: 27px; }
+    .section-title { font-size: 28px; line-height: 36px; margin-bottom: 20px; }
+    .cases { gap: 24px; }
+    .case { grid-template-columns: 1fr; min-height: 0; border-radius: 20px; }
+    .case-text { padding: 28px 24px 32px; }
+    .case-text h3 { font-size: 26px; line-height: 34px; }
+    .case-media { order: -1; min-height: 300px; padding: 24px; }
+    .phone.b { transform: translateY(16px); }
+    .phone { width: 110px; border-radius: 20px; }
+    .journal { margin-top: 88px; }
+    .journal h2 { font-size: 28px; line-height: 36px; }
+    .post { width: 240px; }
+    .foot { margin-top: 112px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .role, .role span { transition: none; }
+    *, *::before, *::after { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<main>
 
-  <header>
-    <div class="name-row">
-      <h1>Jiyu Kim</h1>
-      <span class="pron">/ji·yu · kim/</span>
-    </div>
-    <span class="role" id="role" aria-live="off">
-      <span>Product Designer</span>
-      <span class="out-down" aria-hidden="true">Explorer</span>
-      <span class="out-down" aria-hidden="true">Early bird</span>
-      <span class="out-down" aria-hidden="true">X-Man</span>
-      <span class="out-down" aria-hidden="true">Based in Korea</span>
-    </span>
-    <div class="bio">
-      <p>사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너입니다. 개발자와는 구현 가능성을 사용자와는 실제로 멈칫한 순간을 맞춰가며 근거 있는 결정으로 화면을 만듭니다.</p>
-      <p class="sub">지금은 여행과 금융처럼 사람의 결정이 오가는 순간을 설계하는 일에 관심을 두고 있어요.</p>
-      <p class="sub"><span class="dot" aria-hidden="true"></span>새로운 팀을 찾고 있어요. 편하게 말 걸어주세요.</p>
-    </div>
-  </header>
-
-  <section class="contact" aria-label="Contact">
-    <form id="contact-form">
-      <div class="bar">
-        <div class="icons">
-          <a href="https://www.linkedin.com/in/jiyukimdesign/" aria-label="LinkedIn" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
-          </a>
-          <a href="https://www.instagram.com/iamkerning/" aria-label="Instagram" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-          </a>
-        </div>
-        <div class="actions">
-          <!-- TODO: 일정 예약 링크(예: Cal.com)로 바꾸기 -->
-          <a href="#" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>Coffee chat
-          </a>
-          <!-- TODO: 이력서 PDF 주소로 바꾸기 -->
-          <a href="#" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Resume
-          </a>
-        </div>
-      </div>
-      <div class="field">
-        <label for="msg" class="sr-only">메시지</label>
-        <textarea id="msg" name="message" rows="3" placeholder="채용, 프로젝트, 아이디어, 아니면 그냥 인사도 좋아요. 하고 싶은 말을 남겨주세요."></textarea>
-        <button type="submit" class="send" aria-label="메시지 보내기">
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+<!-- 상단 메뉴 -->
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top">
+      <span class="name">Jiyu Kim</span>
+      <!-- 역할: 2.6초마다 바뀌어요. 단어를 바꾸거나 더하려면 아래 span만 고치면 돼요 -->
+      <span class="role" id="role" aria-live="off">
+        <span>Product Designer</span>
+        <span class="out-down" aria-hidden="true">Explorer</span>
+        <span class="out-down" aria-hidden="true">Early bird</span>
+        <span class="out-down" aria-hidden="true">X-Man</span>
+        <span class="out-down" aria-hidden="true">Based in Korea</span>
+      </span>
+    </a>
+    <div class="where">Seoul, ROK<br><span id="clock">—</span></div>
+    <ul class="menu">
+      <li><a class="top" href="#work">Work</a></li>
+      <li><a class="top" href="#journal">Journal</a></li>
+      <li>
+        <button class="top" type="button" aria-expanded="false" aria-controls="drop-contact">Contact
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>
         </button>
+        <div class="drop" id="drop-contact">
+          <a href="mailto:jiyukimdesign@gmail.com"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span><span class="t">Email</span><span class="s">jiyukimdesign@gmail.com</span></span></a>
+          <a href="https://www.linkedin.com/in/jiyukimdesign/" target="_blank" rel="noopener"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></span><span><span class="t">LinkedIn</span><span class="s">jiyukimdesign</span></span></a>
+          <a href="https://www.instagram.com/iamkerning/" target="_blank" rel="noopener"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></span><span><span class="t">Instagram</span><span class="s">@iamkerning</span></span></a>
+          <!-- TODO: 이력서 PDF 주소로 바꾸기 -->
+          <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span><span><span class="t">Resume</span><span class="s">PDF</span></span></a>
+        </div>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 소개 -->
+  <section class="wrap hero">
+    <div>
+      <h1>Hi there! I’m Jiyu.</h1>
+      <p>사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너입니다. 개발자와는 구현 가능성을 사용자와는 실제로 멈칫한 순간을 맞춰가며 근거 있는 결정으로 화면을 만듭니다.</p>
+    </div>
+  </section>
+
+  <!-- 케이스 스터디 (소개 바로 아래) -->
+  <section class="wrap" id="work" aria-labelledby="cs-title">
+    <h2 class="section-title" id="cs-title">Selected Work</h2>
+    <div class="cases">
+
+      <!-- TODO: 각 href를 케이스 스터디 주소로 바꾸기. 이미지가 생기면 .case-media 안에 <img src="images/파일.jpg" alt="">를 넣으면 폰 자리 표시 대신 보여요 -->
+      <a class="case" id="case-place" href="#">
+        <div class="case-text">
+          <span class="mono">Case Study · 로컬 여행 리뷰<span class="yr">2025</span></span>
+          <h3>장소 리뷰 신뢰도 개선</h3>
+          <p>장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계</p>
+          <span class="pill">View case study</span>
+        </div>
+        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+      </a>
+
+      <a class="case" id="case-actively" href="#">
+        <div class="case-text">
+          <span class="mono">실무 · CES 2023<span class="yr">2022</span></span>
+          <h3>Actively</h3>
+          <p>탐험 완주율 45% → 80% 시작과 종료 플로우 재설계</p>
+          <span class="pill">View case study</span>
+        </div>
+        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+      </a>
+
+      <a class="case" id="case-flect" href="#">
+        <div class="case-text">
+          <span class="mono">실무 · 3개국 출시 · MVP<span class="yr">2022</span></span>
+          <h3>FLECT</h3>
+          <p>지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계</p>
+          <span class="pill">View case study</span>
+        </div>
+        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+      </a>
+
+      <div class="case" id="case-ai">
+        <div class="case-text">
+          <span class="mono">AI · Claude Code<span class="yr">2026</span></span>
+          <h3>AI 프로젝트</h3>
+          <p>추후 추가 예정</p>
+          <span class="pill off">Coming soon</span>
+        </div>
+        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
       </div>
-    </form>
-    <p class="note" id="contact-note" aria-live="polite">남겨주신 메시지는 바로 제 메일함으로 와요.</p>
-  </section>
 
-  <section class="work">
-    <h2>Selected Work</h2>
-    <!-- TODO: 각 href를 케이스 스터디 주소로 바꾸기 -->
-    <a class="item" href="#">
-      <span class="logo" aria-hidden="true">장</span>
-      <span class="body">
-        <span class="title">장소 리뷰 신뢰도 개선</span>
-        <span class="desc">장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계</span>      </span>
-      <span class="date">2025.07 – 09</span>
-    </a>
-    <a class="item" href="#">
-      <span class="logo" aria-hidden="true">A</span>
-      <span class="body">
-        <span class="title-row"><span class="title">Actively</span><span class="tag">CES 2023</span></span>
-        <span class="desc">탐험 완주율 45% → 80% 시작과 종료 플로우 재설계</span>      </span>
-      <span class="date">2022.09 – 11</span>
-    </a>
-    <a class="item" href="#">
-      <span class="logo" aria-hidden="true">F</span>
-      <span class="body">
-        <span class="title-row"><span class="title">FLECT</span><span class="tag">3개국 출시</span><span class="tag">MVP</span></span>
-        <span class="desc">지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계</span>
-      </span>
-      <span class="date">2022.01 – 02</span>
-    </a>
-    <a class="item" href="#">
-      <span class="logo" aria-hidden="true">AI</span>
-      <span class="body">
-        <span class="title">AI 프로젝트 (미정)</span>
-        <span class="desc">추후 추가 예정</span>
-      </span>
-      <span class="date">2026.12</span>
-    </a>
-    <a class="item" href="#">
-      <span class="logo" aria-hidden="true">감</span>
-      <span class="body">
-        <span class="title">감사일기</span>
-        <span class="desc">감사일기 서비스 프로토타입 기획 및 UX/UI 설계</span>
-      </span>
-      <span class="date">2024.06 – 09</span>
-    </a>
-    <a class="more" href="#">View all
-      <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-    </a>
-  </section>
+      <a class="case" id="case-gratitude" href="#">
+        <div class="case-text">
+          <span class="mono">Prototype · UX/UI<span class="yr">2024</span></span>
+          <h3>감사일기</h3>
+          <p>감사일기 서비스 프로토타입 기획 및 UX/UI 설계</p>
+          <span class="pill">View case study
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="비공개" role="img"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+        </div>
+        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+      </a>
 
-  <section class="history">
-    <div>
-      <h2>Experience</h2>
-      <ul>
-        <li><span>Design Mentor, 림아트</span><span class="yr">2023 – 2024</span></li>
-        <li><span>Product Designer, 라이프페스타</span><span class="yr">2022 – 2023</span></li>
-        <li><span>Graphic Designer, Soul Fiction</span><span class="yr">2020</span></li>
-      </ul>
     </div>
-    <div>
-      <h2>Education</h2>
-      <ul>
-        <li><span>BFA Visual Communication Design, School of the Art Institute of Chicago</span><span class="yr">2018 – 2020</span></li>
-        <li><span>BFA Graphic Design, University of the Arts</span><span class="yr">2015 – 2018</span></li>
-      </ul>
+
+  </section>
+
+  <!-- 저널: 글이 생기기 전까지 Coming soon 상태 -->
+  <section class="journal" id="journal" aria-labelledby="jr-title">
+    <div class="wrap">
+      <span class="mono">Journal</span>
+      <h2 id="jr-title">Design every day</h2>
+      <p class="lead">작업하며 배운 것들을 기록해요.</p>
+      <span class="pill off">Coming soon</span>
     </div>
   </section>
-
-  <!-- Journal: journal/posts.js에 글을 추가하면 최신 3개가 여기에 자동으로 떠요 -->
-  <section class="journal" id="journal" hidden>
-    <h2>Journal</h2>
-    <ul class="journal-list" id="journal-list"></ul>
-    <a class="more" href="journal/">View all
-      <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-    </a>
-  </section>
-
-  <footer class="foot">
-    <span>© <span id="year">2026</span> Jiyu Kim. All rights reserved.</span>
-  </footer>
 
 </main>
 
-<script src="journal/posts.js"></script>
+<!-- 푸터 -->
+<footer class="foot">
+  <div class="wrap">
+    <span class="copy">© <span id="year">2026</span> Jiyu Kim</span>
+    <div class="icons">
+      <a href="mailto:jiyukimdesign@gmail.com" aria-label="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
+      <a href="https://www.linkedin.com/in/jiyukimdesign/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+      <a href="https://www.instagram.com/iamkerning/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+    </div>
+  </div>
+</footer>
+
 <script>
-  // 푸터 연도를 올해로 자동 변경
-  document.getElementById('year').textContent = new Date().getFullYear();
-</script>
-<script>
-  // Journal: 최신 글 3개를 날짜순으로 보여줘요. 글이 없으면 섹션을 숨겨요.
+  // 서울 현재 시간
   (function () {
-    var posts = (window.POSTS || []).slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 3);
-    if (!posts.length) return;
-    var list = document.getElementById('journal-list');
-    posts.forEach(function (p) {
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = 'journal/' + p.slug + '.html';
-      var t = document.createElement('span'); t.className = 't'; t.textContent = p.title;
-      var d = document.createElement('span'); d.className = 'd'; d.textContent = p.date.replace(/-/g, '.');
-      a.appendChild(t); a.appendChild(d); li.appendChild(a); list.appendChild(li);
-    });
-    document.getElementById('journal').hidden = false;
-  })();
-
-  // 역할 태그: Product Designer → Explorer → Early bird → X-Man → Based in Korea 순서로 돌아가며, 글자 길이에 맞춰 박스 크기 변경
-  // 단어를 바꾸거나 더하려면 위쪽 #role 안의 <span>만 고치면 돼요.
-  (function () {
-    var role = document.getElementById('role');
-    var items = role.querySelectorAll('span');
-    var idx = 0;
-
-    function widthOf(el) { return Math.ceil(el.offsetWidth) + 16; }
-    function fit() { role.style.width = widthOf(items[idx]) + 'px'; }
-
-    function next() {
-      var cur = items[idx];
-      idx = (idx + 1) % items.length;
-      var nxt = items[idx];
-      cur.classList.add('out-up');
-      cur.setAttribute('aria-hidden', 'true');
-      nxt.classList.remove('out-up', 'out-down');
-      nxt.removeAttribute('aria-hidden');
-      fit();
-      setTimeout(function () {
-        cur.classList.remove('out-up');
-        cur.classList.add('out-down');
-      }, 450);
+    var el = document.getElementById('clock');
+    function tick() {
+      el.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' });
     }
+    tick(); setInterval(tick, 15000);
 
-    fit();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    // 역할 바꾸기
+    var items = document.querySelectorAll('#role span'), idx = 0;
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInterval(next, 2600);
+      setInterval(function () {
+        var cur = items[idx]; idx = (idx + 1) % items.length; var nxt = items[idx];
+        cur.classList.add('out-up'); cur.setAttribute('aria-hidden', 'true');
+        nxt.classList.remove('out-up', 'out-down'); nxt.removeAttribute('aria-hidden');
+        setTimeout(function () { cur.classList.remove('out-up'); cur.classList.add('out-down'); }, 450);
+      }, 2600);
     }
+    document.getElementById('year').textContent = new Date().getFullYear();
   })();
 
-  // 메시지 보내기: FormSubmit(formsubmit.co)을 통해 아래 주소로 바로 메일이 와요.
-  // 처음 한 번은 이 주소로 온 "Activate Form" 메일에서 승인 버튼을 눌러야 그다음부터 전달돼요.
-  // 전송에 실패하면 방문자의 메일 앱을 열어 내용을 채워 주는 방식으로 대신 보내요.
+  // 상단 메뉴 드롭다운: 마우스를 올리면 열려요(CSS). 터치 화면에서는 눌러서 열고, 바깥을 누르거나 Esc로 닫아요
   (function () {
-    var INBOX = 'jiyukimdesign@gmail.com';
-    var form = document.getElementById('contact-form');
-    var box = document.getElementById('msg');
-    var btn = form.querySelector('.send');
-    var note = document.getElementById('contact-note');
-    var defaultNote = note.textContent;
-
-    function setNote(text) { note.textContent = text; }
-    function mailtoFallback(msg) {
-      window.location.href = 'mailto:' + INBOX
-        + '?subject=' + encodeURIComponent('포트폴리오 사이트에서 보낸 메시지')
-        + '&body=' + encodeURIComponent(msg);
+    var buttons = document.querySelectorAll('.menu button.top');
+    function closeAll(except) {
+      buttons.forEach(function (b) {
+        if (b === except) return;
+        b.setAttribute('aria-expanded', 'false');
+        document.getElementById(b.getAttribute('aria-controls')).classList.remove('open');
+      });
     }
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var msg = box.value.trim();
-      if (!msg) { box.focus(); return; }
-
-      btn.disabled = true;
-      btn.style.opacity = '.5';
-      setNote('보내는 중이에요…');
-
-      fetch('https://formsubmit.co/ajax/' + INBOX, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          message: msg,
-          _subject: '포트폴리오 사이트에서 새 메시지가 왔어요',
-          _template: 'table',
-          _captcha: 'false'
-        })
-      })
-        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
-        .then(function (r) {
-          if (!r.ok || String(r.data.success) !== 'true') throw new Error('send failed');
-          box.value = '';
-          setNote('메시지가 전송됐어요. 고마워요!');
-          setTimeout(function () { setNote(defaultNote); }, 5000);
-        })
-        .catch(function () {
-          setNote('전송이 안 됐어요. 메일 앱으로 대신 보낼게요.');
-          mailtoFallback(msg);
-        })
-        .then(function () {
-          btn.disabled = false;
-          btn.style.opacity = '';
-        });
+    buttons.forEach(function (b) {
+      var drop = document.getElementById(b.getAttribute('aria-controls'));
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        closeAll(b);
+        b.setAttribute('aria-expanded', String(open));
+        drop.classList.toggle('open', open);
+      });
+      drop.addEventListener('click', function () { closeAll(); });
     });
+    document.addEventListener('click', function () { closeAll(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
   })();
 </script>
 </body>
