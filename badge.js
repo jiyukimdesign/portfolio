@@ -23,7 +23,6 @@ async function start() {
       document.fonts.load('600 140px Inter'),
       document.fonts.load('400 28px "Geist Mono"'),
       document.fonts.load('500 40px "Pretendard Variable"'),
-      document.fonts.load('600 140px "Pretendard Variable"', '김지유'),
     ]);
   } catch (e) { /* 글꼴이 없어도 기본 글꼴로 그려요 */ }
 
@@ -56,10 +55,9 @@ async function start() {
   // ---- 카드 + 케이스 ----
   const face = new THREE.CanvasTexture(drawFront());
   face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
-  // 언어·화면 모드를 바꾸면 카드 앞면과 끈 색을 다시 칠해요
+  // 화면 모드를 바꾸면 끈 색을 다시 칠해요
   const applySite = () => {
     const site = window.SITE || {};
-    face.image = drawFront(site.lang); face.needsUpdate = true;
     if (typeof strapMat !== 'undefined') strapMat.color.set(site.theme === 'dark' ? 0x5d6160 : 0x2b2d2a);
   };
   window.addEventListener('site:change', () => { applySite(); if (typeof renderAll === 'function') renderAll(); });
@@ -528,10 +526,9 @@ function drawStitch() {
 }
 
 // ---- 카드 앞면 그리기 ----
-// lang: 'ko' | 'en' — 사이트 언어에 맞춰 카드 앞면 글자가 바뀌어요
-function drawFront(lang = (window.SITE && window.SITE.lang) || 'ko') {
-  const ko = lang === 'ko';
-  const NAME = ko ? ['김지유'] : ['JIYU', 'KIM'];
+// 카드 앞면은 사이트 언어와 상관없이 항상 영어예요
+function drawFront() {
+  const NAME = ['JIYU', 'KIM'];
   const W = 1040, H = Math.round(1040 * 1.84 / 1.3);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -563,7 +560,7 @@ function drawFront(lang = (window.SITE && window.SITE.lang) || 'ko') {
     return w;
   };
   label('Currently', H - 470);
-  chip(ko ? '프로덕트 디자이너' : 'Product Designer', P, H - 370);
+  chip('Product Designer', P, H - 370);
   label('Previously', H - 250);
   chip('VCD @ SAIC', P, H - 150);
   return c;
