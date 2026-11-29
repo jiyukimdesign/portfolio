@@ -33,7 +33,7 @@ async function start() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0, 10);
+  camera.position.set(0, 0, 7.6);      // 가까울수록 카드가 커 보여요
 
   // 반사용 주변 환경 (금속 고리와 비닐 케이스에 빛이 비쳐요)
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -132,7 +132,7 @@ async function start() {
   scene.add(strap);
 
   // ---- 물리: 끈 = 늘어날 때만 당기는 스프링, 카드 = 진자 ----
-  const SPREAD = 0.5, DEPTH = 2.15;         // 위쪽 끈 간격(반), 평소 매달린 깊이
+  const SPREAD = 0.42, DEPTH = 1.25;         // 위쪽 끈 간격(반), 평소 매달린 깊이
   const G = 9.8, K = 260, C = 5.5;          // 중력, 끈 탄성, 끈 감쇠
   const PEND = 1.45;                        // 진자 길이 (끈 만나는 점 ~ 카드 중심)
   let anchorL = new THREE.Vector3(), anchorR = new THREE.Vector3(), L0 = 1;
@@ -149,12 +149,7 @@ async function start() {
     const vh = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     view = { w: vh * camera.aspect, h: vh };
     // 넓은 화면: 콘텐츠 오른쪽 끝 근처에 매달고, 좁은 화면: 가운데
-    let ax = 0.5;
-    if (getComputedStyle(wrap).position === 'absolute') {
-      const right = Math.min(w, (w + 1024) / 2) - 32;
-      ax = (right - 220) / w;
-    }
-    const cx = (ax - 0.5) * view.w, top = view.h / 2 + 0.15;
+    const cx = 0, top = view.h / 2 + 0.15;   // 가운데에서 내려와요
     anchorL.set(cx - SPREAD, top, 0);
     anchorR.set(cx + SPREAD, top, 0);
     L0 = Math.hypot(SPREAD, DEPTH) - 0.02;
@@ -311,13 +306,13 @@ function drawFront() {
     g.fillStyle = '#ffffff'; g.fillText(t, x + 28, y - 4);
     return w;
   };
-  label('Currently', H - 470);
+  label('Previously', H - 470);
+  chip('VCD @ SAIC', P, H - 370);
+  label('Currently', H - 250);
   g.fillStyle = '#1e1e1e';
   g.font = '500 56px "Pretendard Variable", Inter, sans-serif';
   if ('letterSpacing' in g) g.letterSpacing = '-0.5px';
-  g.fillText('Product Designer, Seoul', P, H - 395);
-  label('Previously', H - 265);
-  chip('VCD @ SAIC', P, H - 165);
+  g.fillText('Product Designer, Seoul', P, H - 175);
   return c;
 }
 

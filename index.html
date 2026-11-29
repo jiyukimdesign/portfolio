@@ -54,20 +54,18 @@
 
   /* ---------- 상단 메뉴 (andreavollendorf.com 스타일) ---------- */
   .nav {
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 16px;
+    display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 16px;
     max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
     font-family: var(--nav-font); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase;  /* ericsin.com과 같은 자간 (12px에 0.48px) */
   }
   .nav .menu { justify-self: end; }
   /* 왼쪽: 이름 + 아래에서 바뀌는 역할 */
-  .brand { justify-self: start; display: flex; flex-direction: column; }
-  .brand .name { font-weight: 500; color: rgba(0, 0, 0, .85); }
   .role { display: inline-grid; color: var(--nav); }
   .role span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .4s ease, filter .4s ease, transform .4s ease; }
   .role span.out-up { opacity: 0; filter: blur(3px); transform: translateY(-5px); }
   .role span.out-down { opacity: 0; filter: blur(3px); transform: translateY(5px); }
   /* 가운데: 위치 + 서울 시간 */
-  .where { text-align: left; color: var(--nav); font-variant-numeric: tabular-nums; }
+  .where { justify-self: start; text-align: left; color: var(--nav); font-variant-numeric: tabular-nums; }
   /* 오른쪽: 세로 메뉴 */
   .menu { display: flex; flex-direction: column; align-items: flex-start; gap: 0; list-style: none; margin: 0; padding: 0; }
   .menu > li { position: relative; }
@@ -108,37 +106,31 @@
   .drop .lock { width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; color: #9a9a9a; }
 
   /* ---------- 소개 (mr-march.com 스타일) ---------- */
-  .hero { padding-top: 104px; padding-bottom: 112px; }
 
   /* ---------- 목걸이 ID 카드 (badge.js) ---------- */
-  .badge { position: absolute; top: 0; left: 0; width: 100%; height: 720px; z-index: 5; pointer-events: none; }
+  /* 페이지 가운데에서 내려와요. 메뉴 아래까지 덮지만 클릭은 그대로 통과해요 */
+  .badge { position: relative; width: 100%; height: 820px; margin-top: -84px; z-index: 5; pointer-events: none; }
   .badge canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .12)) drop-shadow(0 1px 1px rgba(0, 0, 0, .08)); }
   body.badge-hover { cursor: grab; }
   body.badge-grabbing, body.badge-grabbing * { cursor: grabbing !important; user-select: none; }
   /* 3D가 안 될 때 보이는 HTML 카드 */
   .badge-fallback {
-    position: absolute; top: 230px; right: max(152px, calc((100% - 1024px) / 2 + 152px)); width: 176px; height: 250px;
+    position: absolute; top: 300px; left: 50%; margin-left: -120px; width: 240px; height: 340px;
     padding: 20px 16px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #ececec, 0 18px 40px rgba(0, 0, 0, .1);
     transform: rotate(4deg); display: flex; flex-direction: column; justify-content: space-between;
   }
-  .badge-fallback::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 230px; margin-left: -3px; background: #1d1d1f; }
+  .badge-fallback::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 300px; margin-left: -3px; background: #1d1d1f; }
   .badge-fallback .bn { font-size: 34px; line-height: 32px; font-weight: 600; letter-spacing: -.03em; color: #1e1e1e; }
   .badge-fallback .bn span { color: #9a9a9a; }
   .badge-fallback .bl { font-family: var(--ui); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
   .badge-fallback .bv { font-size: 12px; color: #1e1e1e; margin-bottom: 8px; }
   .badge-fallback .bc { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #1e1e1e; color: #fff; font-size: 11px; }
   .badge.is-3d .badge-fallback { display: none; }
-  @media (min-width: 901px) { .hero { min-height: 620px; } }
-  @media (max-width: 900px) {
-    .badge { position: relative; height: 480px; margin-top: -24px; }
-    .badge-fallback { right: auto; left: 50%; margin-left: -88px; top: 150px; }
-    .badge-fallback::before { height: 150px; }
+  @media (max-width: 760px) {
+    .badge { height: 640px; margin-top: -76px; }
+    .badge-fallback { top: 230px; margin-left: -100px; width: 200px; height: 290px; }
+    .badge-fallback::before { height: 230px; }
   }
-  /* Hi there / Selected Work: 소개 문장과 같은 크기 (24px / 28px, 굵기 500, 자간 -0.66px) */
-  .hero h1 { margin: 0; font-family: var(--sans); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #1e1e1e; }
-  /* 소개 문장: ericsin.com 소개(24px / 28px, 굵기 500, 자간 -0.66px)와 같은 설정. 회색 문장 안에 강조 단어만 진하게 */
-  .hero p { margin: 16px 0 0; max-width: 600px; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.01em; color: #999999; word-break: keep-all; }
-  .hero p strong { font-weight: 600; color: #1e1e1e; }
 
   /* ---------- 케이스 스터디 ---------- */
   .section-title { margin: 0 0 24px; font-family: var(--sans); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #1e1e1e; }
@@ -223,9 +215,7 @@
     :root { --edge: 16px; }
     .nav { padding-top: 16px; padding-bottom: 16px; }
     .drop { right: -8px; min-width: 240px; }
-    .hero { padding-top: 64px; padding-bottom: 72px; }
     .nav { grid-template-columns: 1fr auto; }
-    .where { display: none; }
     .case { grid-template-columns: 1fr; gap: 20px; padding: 16px 0 28px; }
     .case-text { padding: 0; }
     .case-media { order: -1; min-height: 300px; padding: 24px; }
@@ -246,17 +236,6 @@
 <!-- 상단 메뉴 -->
 <header>
   <nav class="nav" aria-label="Main">
-    <a class="brand" href="#top">
-      <span class="name">Jiyu Kim</span>
-      <!-- 역할: 2.6초마다 바뀌어요. 단어를 바꾸거나 더하려면 아래 span만 고치면 돼요 -->
-      <span class="role" id="role" aria-live="off">
-        <span>Product Designer</span>
-        <span class="out-down" aria-hidden="true">Explorer</span>
-        <span class="out-down" aria-hidden="true">Early bird</span>
-        <span class="out-down" aria-hidden="true">X-Man</span>
-        <span class="out-down" aria-hidden="true">Based in Korea</span>
-      </span>
-    </a>
     <div class="where">Seoul, ROK<br><span id="clock">—</span></div>
     <ul class="menu">
       <li><a class="top" href="#work">Work</a></li>
@@ -281,20 +260,13 @@
 
   <!-- 소개 -->
   <!-- 목걸이 ID 카드: 카드를 잡아 끌 수 있어요 (badge.js) -->
-  <div class="badge" id="badge" aria-label="Jiyu Kim ID 카드. Currently Product Designer, Seoul. Previously VCD @ SAIC" role="img">
+  <div class="badge" id="badge" aria-label="Jiyu Kim ID 카드. Previously VCD @ SAIC. Currently Product Designer, Seoul" role="img">
     <canvas id="badge-canvas" aria-hidden="true"></canvas>
     <div class="badge-fallback" aria-hidden="true">
       <div class="bn">Jiyu<br><span>Kim</span></div>
-      <div><div class="bl">Currently</div><div class="bv">Product Designer, Seoul</div><div class="bl">Previously</div><span class="bc">VCD @ SAIC</span></div>
+      <div><div class="bl">Previously</div><span class="bc">VCD @ SAIC</span><div class="bl" style="margin-top:10px">Currently</div><div class="bv">Product Designer, Seoul</div></div>
     </div>
   </div>
-
-  <section class="wrap hero">
-    <div>
-      <h1>Hi there! I’m Jiyu.</h1>
-      <p>사용자와 팀 사이에서 의도를 번역하는 <strong>프로덕트 디자이너</strong>입니다. 개발자와는 구현 가능성을 사용자와는 실제로 멈칫한 순간을 맞춰가며 <strong>근거 있는 결정</strong>으로 화면을 만듭니다.</p>
-    </div>
-  </section>
 
   <!-- 케이스 스터디 (소개 바로 아래) -->
   <section class="wrap" id="work" aria-labelledby="cs-title">
@@ -411,17 +383,6 @@
       el.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' });
     }
     tick(); setInterval(tick, 15000);
-
-    // 역할 바꾸기
-    var items = document.querySelectorAll('#role span'), idx = 0;
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInterval(function () {
-        var cur = items[idx]; idx = (idx + 1) % items.length; var nxt = items[idx];
-        cur.classList.add('out-up'); cur.setAttribute('aria-hidden', 'true');
-        nxt.classList.remove('out-up', 'out-down'); nxt.removeAttribute('aria-hidden');
-        setTimeout(function () { cur.classList.remove('out-up'); cur.classList.add('out-down'); }, 450);
-      }, 2600);
-    }
     document.getElementById('year').textContent = new Date().getFullYear();
   })();
 
