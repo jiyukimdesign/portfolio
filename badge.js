@@ -525,13 +525,13 @@ function drawFront() {
   g.textBaseline = 'alphabetic';
   // 이름이 카드 폭을 꽉 채우게: 더 넓은 단어(Jiyu) 기준으로 글자 크기를 맞춰요
   g.fillStyle = '#1e1e1e';
-  const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(g.measureText('Jiyu').width, g.measureText('Kim').width); };
+  const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(g.measureText('JIYU').width, g.measureText('KIM').width); };
   let fs = 230;
   fs = fs * (W - P * 2) * 0.86 / fitName(fs);
   fitName(fs);
   const top = P + fs * 0.74;
-  g.fillText('Jiyu', P - fs * 0.035, top);
-  g.fillText('Kim', P - fs * 0.035, top + fs * 0.98);
+  g.fillText('JIYU', P - fs * 0.02, top);
+  g.fillText('KIM', P - fs * 0.02, top + fs * 0.86);
   if ('letterSpacing' in g) g.letterSpacing = '2px';
 
   const label = (t, y) => {
