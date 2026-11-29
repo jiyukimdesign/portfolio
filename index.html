@@ -110,7 +110,9 @@
   .hero { padding-top: 104px; padding-bottom: 112px; }
   /* Hi there / Selected Work: ericsin.com의 'Selected works'와 같은 설정 (Geist Mono 12px, 0.04em, 대문자) */
   .hero h1 { margin: 0; font-family: var(--sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: #121212; }
-  .hero p { margin: 16px 0 0; max-width: 540px; font-size: 20px; line-height: 30px; color: var(--body); word-break: keep-all; }
+  /* 소개 문장: ericsin.com 소개(24px / 28px, 굵기 500, 자간 -0.66px)와 같은 설정. 회색 문장 안에 강조 단어만 진하게 */
+  .hero p { margin: 16px 0 0; max-width: 600px; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #999999; word-break: keep-all; }
+  .hero p strong { font-weight: 600; color: #1e1e1e; }
 
   /* ---------- 케이스 스터디 ---------- */
   .section-title { margin: 0 0 16px; font-family: var(--sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: #121212; }
@@ -180,7 +182,6 @@
     .hero { padding-top: 64px; padding-bottom: 72px; }
     .nav { grid-template-columns: 1fr auto; }
     .where { display: none; }
-    .hero p { font-size: 17px; line-height: 27px; }
     .cases { gap: 24px; }
     .case { grid-template-columns: 1fr; min-height: 0; border-radius: 20px; }
     .case-text { padding: 28px 24px 32px; }
@@ -239,7 +240,7 @@
   <section class="wrap hero">
     <div>
       <h1>Hi there! I’m Jiyu.</h1>
-      <p>사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너입니다. 개발자와는 구현 가능성을 사용자와는 실제로 멈칫한 순간을 맞춰가며 근거 있는 결정으로 화면을 만듭니다.</p>
+      <p>사용자와 팀 사이에서 의도를 번역하는 <strong>프로덕트 디자이너</strong>입니다. 개발자와는 구현 가능성을 사용자와는 실제로 멈칫한 순간을 맞춰가며 <strong>근거 있는 결정</strong>으로 화면을 만듭니다.</p>
     </div>
   </section>
 
