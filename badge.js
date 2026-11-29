@@ -68,12 +68,12 @@ async function start() {
   // 앞면: 반들반들한 비닐 (주변 환경이 비쳐서 움직일 때 빛이 흘러요)
   const sleeve = new THREE.Mesh(
     new THREE.PlaneGeometry(SW, SH),
-    new THREE.MeshPhysicalMaterial({ map: sleeveTex, transparent: true, depthWrite: false, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2, specularIntensity: 1 })
+    new THREE.MeshPhysicalMaterial({ map: sleeveTex, transparent: true, depthWrite: false, roughness: 0.45, metalness: 0, envMapIntensity: 0.25, specularIntensity: 0.4 })  // 방 안 물체가 또렷하게 비치면 경계선이 생겨서 흐리고 약하게
   );
   sleeve.position.set(0, SLEEVE_TOP - SH / 2, 0.022);
   const sleeveBack = new THREE.Mesh(
     new THREE.PlaneGeometry(SW, SH),
-    new THREE.MeshPhysicalMaterial({ map: sleeveBackTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.1, envMapIntensity: 0.8 })
+    new THREE.MeshPhysicalMaterial({ map: sleeveBackTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5, envMapIntensity: 0.2 })
   );
   sleeveBack.position.set(0, SLEEVE_TOP - SH / 2, -0.022);
   sleeveBack.renderOrder = -1;
@@ -87,7 +87,7 @@ async function start() {
   // 비닐 광택: 카드가 기울고 비틀릴 때마다 빛 줄기가 표면을 미끄러지듯 지나가요
   // 흰색 빛만 쓰고, 빛의 세기는 흑백 그림(alphaMap)으로 정해요 → 회색 테두리가 안 생겨요
   const sheenTex = new THREE.CanvasTexture(drawSheen());
-  sheenTex.wrapS = sheenTex.wrapT = THREE.RepeatWrapping;
+  sheenTex.wrapS = sheenTex.wrapT = THREE.ClampToEdgeWrapping;  // 반복하면 이음새에 경계선이 생겨요
   const sheenShape = (() => {
     const w = SW / 2, h = SH / 2, r = 0.04, sh = new THREE.Shape();
     sh.moveTo(-w + r, h); sh.lineTo(w - r, h); sh.quadraticCurveTo(w, h, w, h - r); sh.lineTo(w, -h + r);
@@ -288,7 +288,7 @@ async function start() {
     strapGeo.computeVertexNormals();
     group.position.copy(J);
     group.rotation.set(pitch, twist, phi, 'ZYX');
-    sheenTex.offset.set(0.18 + twist * 0.55 + phi * 0.25, pitch * 0.6);
+    sheenTex.offset.set(twist * 0.5 + phi * 0.25, pitch * 0.4);
     // 많이 기울수록 광택이 또렷해져요
     sheen.material.opacity = 0.35 + Math.min(1, Math.abs(twist) * 1.6 + Math.abs(pitch) * 1.6 + Math.abs(phi) * 2) * 0.65;
   }
@@ -310,28 +310,40 @@ async function start() {
 
 // ---- 비닐 광택 줄기 (밝은 띠만) ----
 function drawSheen() {
+  // 가장자리는 전부 검정(=투명)이라 밀려나도 끊긴 선이 안 보여요
   const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S;
   const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, S, S);   // 검정 = 투명, 흰색 = 빛
-  g.save(); g.translate(S / 2, S / 2); g.rotate(-0.5); g.translate(-S, -S);
-  const band = (x, w, color) => {
-    const gr = g.createLinearGradient(x, 0, x + w, 0);
-    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, color); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gr; g.fillRect(x, 0, w, S * 2);
+  g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
+  // 띠 하나씩 따로 그려서 위아래 끝을 흐리게 한 뒤 합쳐요
+  const layer = (cx, w, a) => {
+    const l = document.createElement('canvas'); l.width = S; l.height = S;
+    const lg = l.getContext('2d');
+    lg.translate(cx, S / 2); lg.rotate(0.5);
+    const len = S * 0.8;
+    const gx = lg.createLinearGradient(-w / 2, 0, w / 2, 0);
+    gx.addColorStop(0, 'rgba(255,255,255,0)'); gx.addColorStop(0.5, `rgba(255,255,255,${a})`); gx.addColorStop(1, 'rgba(255,255,255,0)');
+    lg.fillStyle = gx; lg.fillRect(-w / 2, -len / 2, w, len);
+    lg.globalCompositeOperation = 'destination-in';
+    const gy = lg.createLinearGradient(0, -len / 2, 0, len / 2);
+    gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.25, '#000'); gy.addColorStop(0.75, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    lg.fillStyle = gy; lg.fillRect(-w / 2, -len / 2, w, len);
+    g.drawImage(l, 0, 0);
   };
-  band(S * 0.62, S * 0.28, 'rgba(255,255,255,0.85)');
-  band(S * 1.18, S * 0.12, 'rgba(255,255,255,0.7)');
-  g.restore();
+  layer(S * 0.42, S * 0.16, 0.85);
+  layer(S * 0.62, S * 0.07, 0.7);
   return c;
 }
 
 // 그림자 (흐린 네모)
 function drawShadow() {
+  // ctx.filter(blur)는 사파리에서 안 먹어서 날카로운 경계가 생겨요 → shadowBlur로 흐리게 그려요
   const c = document.createElement('canvas'); c.width = 256; c.height = 360;
   const g = c.getContext('2d');
-  g.filter = 'blur(22px)';
-  g.fillStyle = 'rgba(0,0,0,0.22)';
-  g.fillRect(48, 44, 160, 272);
+  g.shadowColor = 'rgba(0,0,0,0.2)';
+  g.shadowBlur = 34;
+  g.shadowOffsetX = 1000;
+  g.fillStyle = '#000';
+  g.fillRect(52 - 1000, 52, 152, 256);   // 사각형은 캔버스 밖에, 흐린 그림자만 안쪽에 남아요
   return c;
 }
 
