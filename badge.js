@@ -214,8 +214,8 @@ async function start() {
 
   // ── 그림자: 샘 청처럼 '보이는 모양 그대로' 흐리게 깔아요 ──
   // 끈·고리·카드 실루엣을 작은 해상도로 그린 뒤 블러 → 오른쪽 아래로 밀어 장면 뒤에 깔아요
-  const SH_SCALE = 0.25, SH_OPACITY = 0.2;
-  const rtS = new THREE.WebGLRenderTarget(1, 1, { samples: 4 }), rtA = new THREE.WebGLRenderTarget(1, 1), rtB = new THREE.WebGLRenderTarget(1, 1);
+  const SH_SCALE = 0.25, SH_OPACITY = 0.2, SH_OFF = new THREE.Vector2(0.2, -0.22);   // 그림자 방향(오른쪽 아래)
+  const rtS = new THREE.WebGLRenderTarget(1, 1, { samples: 4 }), rtC = new THREE.WebGLRenderTarget(1, 1), rtA = new THREE.WebGLRenderTarget(1, 1), rtB = new THREE.WebGLRenderTarget(1, 1);
   const silMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
   const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -244,7 +244,7 @@ async function start() {
     // 투명 슬리브 너머로 그림자가 비쳐 카드가 탁해 보이지 않게, 물체가 있는 자리는 그림자를 빼요
     fragmentShader: `uniform sampler2D tex; uniform sampler2D sil; uniform vec2 off; uniform float op; varying vec2 vUv;
       void main(){
-        float a = texture2D(tex, clamp(vUv - off, vec2(0.), vec2(1.))).a;
+        float a = texture2D(tex, vUv).a;
         a *= 1. - texture2D(sil, vUv).a;
         gl_FragColor = vec4(0., 0., 0., a * op);
       }`,
@@ -254,7 +254,7 @@ async function start() {
   function sizeShadow(ppu) {
     renderer.getDrawingBufferSize(dbs);
     const sw = Math.max(1, Math.round(dbs.x * SH_SCALE)), sh = Math.max(1, Math.round(dbs.y * SH_SCALE));
-    rtS.setSize(Math.max(1, Math.round(dbs.x * 0.5)), Math.max(1, Math.round(dbs.y * 0.5))); rtA.setSize(sw, sh); rtB.setSize(sw, sh);
+    rtS.setSize(Math.max(1, Math.round(dbs.x * 0.5)), Math.max(1, Math.round(dbs.y * 0.5))); rtC.setSize(sw, sh); rtA.setSize(sw, sh); rtB.setSize(sw, sh);
     // 그림자 거리(오른쪽·아래)는 카드 크기에 비례
     const cssW = dbs.x / renderer.getPixelRatio(), cssH = dbs.y / renderer.getPixelRatio();
     compMat.uniforms.off.value.set(0.2 * ppu / cssW, -0.22 * ppu / cssH);
@@ -265,11 +265,16 @@ async function start() {
     // 1) 실루엣
     scene.overrideMaterial = silMat;
     renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+    // 그림자용 실루엣은 카메라를 반대로 밀어서 그려요 → 화면 위 밖에 있던 끈도 그대로 이어져 들어와 꺾이지 않아요
+    const cx0 = camera.position.x, cy0 = camera.position.y;
+    camera.position.x -= SH_OFF.x; camera.position.y -= SH_OFF.y; camera.updateMatrixWorld();
+    renderer.setRenderTarget(rtC); renderer.render(scene, camera);
+    camera.position.x = cx0; camera.position.y = cy0; camera.updateMatrixWorld();
     scene.overrideMaterial = null;
     // 2) 블러 두 번 (가로·세로)
     fsQuad.material = blurMat;
     for (let i = 0; i < 2; i++) {
-      blurMat.uniforms.tex.value = i ? rtA.texture : rtS.texture; blurMat.uniforms.dir.value.set(shadowStep / rtA.width, 0);
+      blurMat.uniforms.tex.value = i ? rtA.texture : rtC.texture; blurMat.uniforms.dir.value.set(shadowStep / rtA.width, 0);
       renderer.setRenderTarget(rtB); renderer.render(fsScene, fsCam);
       blurMat.uniforms.tex.value = rtB.texture; blurMat.uniforms.dir.value.set(0, shadowStep / rtA.height);
       renderer.setRenderTarget(rtA); renderer.render(fsScene, fsCam);
@@ -356,10 +361,9 @@ async function start() {
       const off = w.clone().sub(J), c = Math.cos(-phi), sn = Math.sin(-phi);
       const ly = off.x * sn + off.y * c, lx = off.x * c - off.y * sn;
       const lever = THREE.MathUtils.clamp((CARD_CY - ly) / (SH / 2), -1, 1);   // 아래쪽을 칠수록 크게 흔들려요
-      phiV += vx * 0.09 * (0.6 + 0.4 * Math.max(0, lever));
-      twistV += vx * 0.12 * THREE.MathUtils.clamp(-ly / SH, -1, 1) + vy * 0.05 * THREE.MathUtils.clamp(lx / (SW / 2), -1, 1);
-      pitchV += -vy * 0.06;
-      V.x += vx * 0.03;
+      // 아주 살짝만: 카드 위치는 그대로 두고 기울기·비틀림만 조금 더해요
+      phiV += THREE.MathUtils.clamp(vx * 0.012 * (0.6 + 0.4 * Math.max(0, lever)), -0.06, 0.06);
+      twistV += THREE.MathUtils.clamp(vx * 0.02 * THREE.MathUtils.clamp(-ly / SH, -1, 1) + vy * 0.008 * THREE.MathUtils.clamp(lx / (SW / 2), -1, 1), -0.1, 0.1);
     }
     lastHover = over ? { p: w, t: now } : null;
   });
@@ -422,7 +426,9 @@ async function start() {
         P.set(u * u * A.x + 2 * u * t * Q.x + t * t * B.x, u * u * A.y + 2 * u * t * Q.y + t * t * B.y, -0.01);
         Tn.set(2 * u * (Q.x - A.x) + 2 * t * (B.x - Q.x), 2 * u * (Q.y - A.y) + 2 * t * (B.y - Q.y), 0).normalize();
         const nx = -Tn.y * STRAP_W / 2, ny = Tn.x * STRAP_W / 2;
-        strapPos.set([P.x - nx, P.y - ny, P.z, P.x + nx, P.y + ny, P.z], o);
+        // 맨 위 점은 화면 밖으로 길게 늘려요 (보이진 않지만 그림자가 위에서 끊기지 않게)
+        const sx = k === 0 ? P.x - Tn.x * 1.2 : P.x, sy = k === 0 ? P.y - Tn.y * 1.2 : P.y;
+        strapPos.set([sx - nx, sy - ny, P.z, sx + nx, sy + ny, P.z], o);
         // 그림자 폭은 그대로 두고, 고리 쪽 끝은 그림(alphaMap)으로 흐리게 사라지게 해요
         // 그림자가 화면 위 끝에서 뚝 끊겨 보이지 않게, 맨 위 점은 화면 밖까지 길게 늘려요
         const ext = k === 0 ? 1.4 : 0;
@@ -518,7 +524,7 @@ function drawFront() {
   g.fillStyle = '#1e1e1e';
   const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(g.measureText('Jiyu').width, g.measureText('Kim').width); };
   let fs = 230;
-  fs = fs * (W - P * 2 + 16) / fitName(fs);
+  fs = fs * (W - P * 2) * 0.86 / fitName(fs);
   fitName(fs);
   const top = P + fs * 0.74;
   g.fillText('Jiyu', P - fs * 0.035, top);
