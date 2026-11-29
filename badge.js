@@ -368,6 +368,9 @@ async function start() {
     }
     lastHover = over ? { p: w, t: now } : null;
   });
+  // 터치 화면(터치 노트북·태블릿)에서 카드를 잡으면 화면 스크롤이 끌기를 가로채지 않게 막아요
+  window.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t && hit(t)) e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
   const release = () => { drag = null; document.body.classList.remove('badge-grabbing'); };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
