@@ -77,14 +77,29 @@ async function start() {
   );
   sleeveBack.position.set(0, SLEEVE_TOP - SH / 2, -0.022);
   sleeveBack.renderOrder = -1;
+  // 케이스 뒤로 지는 부드러운 그림자
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(SW * 1.45, SH * 1.3),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(drawShadow()), transparent: true, depthWrite: false, toneMapped: false })
+  );
+  shadow.position.set(0.04, SLEEVE_TOP - SH / 2 - 0.14, -0.25);
+  shadow.renderOrder = -2;
   // 비닐 광택: 카드가 기울고 비틀릴 때마다 빛 줄기가 표면을 미끄러지듯 지나가요
+  // 흰색 빛만 쓰고, 빛의 세기는 흑백 그림(alphaMap)으로 정해요 → 회색 테두리가 안 생겨요
   const sheenTex = new THREE.CanvasTexture(drawSheen());
   sheenTex.wrapS = sheenTex.wrapT = THREE.RepeatWrapping;
-  sheenTex.colorSpace = THREE.SRGBColorSpace;
-  const sheenMask = new THREE.CanvasTexture(drawMask());
+  const sheenShape = (() => {
+    const w = SW / 2, h = SH / 2, r = 0.04, sh = new THREE.Shape();
+    sh.moveTo(-w + r, h); sh.lineTo(w - r, h); sh.quadraticCurveTo(w, h, w, h - r); sh.lineTo(w, -h + r);
+    sh.quadraticCurveTo(w, -h, w - r, -h); sh.lineTo(-w + r, -h); sh.quadraticCurveTo(-w, -h, -w, -h + r);
+    sh.lineTo(-w, h - r); sh.quadraticCurveTo(-w, h, -w + r, h);
+    const geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + w) / SW, (pos.getY(i) + h) / SH);
+    return geo;
+  })();
   const sheen = new THREE.Mesh(
-    new THREE.PlaneGeometry(SW, SH),
-    new THREE.MeshBasicMaterial({ map: sheenTex, alphaMap: sheenMask, transparent: true, depthWrite: false, toneMapped: false })
+    sheenShape,
+    new THREE.MeshBasicMaterial({ color: 0xffffff, alphaMap: sheenTex, transparent: true, depthWrite: false, toneMapped: false })
   );
   sheen.position.set(0, SLEEVE_TOP - SH / 2, 0.026);
   sheen.renderOrder = 2;
@@ -124,7 +139,7 @@ async function start() {
   hook.rotation.set(Math.PI / 2, 0, 0); hook.position.set(0, stemBot, 0);
 
   const group = new THREE.Group();
-  group.add(sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
+  group.add(shadow, sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
   scene.add(group);
 
   // ---- 두 갈래 끈 (납작한 리본) ----
@@ -141,6 +156,10 @@ async function start() {
   const strap = new THREE.Mesh(strapGeo, strapMat);
   strap.frustumCulled = false;
   scene.add(strap);
+  const strapShadow = new THREE.Mesh(strapGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.08, depthWrite: false }));
+  strapShadow.position.set(0.05, -0.06, -0.3);
+  strapShadow.frustumCulled = false;
+  scene.add(strapShadow);
 
   // ---- 물리: 끈 = 늘어날 때만 당기는 스프링, 카드 = 진자 ----
   const SPREAD = 0.75, DEPTH = 1.25;         // 위쪽 끈 간격(반), 평소 매달린 깊이
@@ -289,32 +308,33 @@ async function start() {
   wrap.classList.add('is-3d');
 }
 
-// ---- 비닐 광택 줄기 (밝은 띠 + 옅은 회색 띠) ----
+// ---- 비닐 광택 줄기 (밝은 띠만) ----
 function drawSheen() {
   const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S;
   const g = c.getContext('2d');
-  g.clearRect(0, 0, S, S);
+  g.fillStyle = '#000'; g.fillRect(0, 0, S, S);   // 검정 = 투명, 흰색 = 빛
   g.save(); g.translate(S / 2, S / 2); g.rotate(-0.5); g.translate(-S, -S);
   const band = (x, w, color) => {
     const gr = g.createLinearGradient(x, 0, x + w, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, color); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.fillRect(x, 0, w, S * 2);
   };
-  band(S * 0.45, S * 0.6, 'rgba(150,155,165,0.13)');
-  band(S * 0.68, S * 0.16, 'rgba(255,255,255,0.75)');
-  band(S * 1.2, S * 0.3, 'rgba(150,155,165,0.08)');
+  band(S * 0.62, S * 0.28, 'rgba(255,255,255,0.85)');
+  band(S * 1.18, S * 0.12, 'rgba(255,255,255,0.7)');
   g.restore();
   return c;
 }
 
-// 광택이 케이스 밖으로 안 나가게 자르는 모양
-function drawMask() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 400;
+// 그림자 (흐린 네모)
+function drawShadow() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 360;
   const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, 256, 400);
-  g.fillStyle = '#fff'; round(g, 3, 3, 250, 394, 10); g.fill();
+  g.filter = 'blur(22px)';
+  g.fillStyle = 'rgba(0,0,0,0.22)';
+  g.fillRect(48, 44, 160, 272);
   return c;
 }
+
 
 // ---- 한 줄로 내려오는 끈 (박음질 두 줄) ----
 function drawStitch() {
