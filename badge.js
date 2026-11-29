@@ -23,6 +23,7 @@ async function start() {
       document.fonts.load('600 140px Inter'),
       document.fonts.load('400 28px "Geist Mono"'),
       document.fonts.load('500 40px "Pretendard Variable"'),
+      document.fonts.load('600 140px "Pretendard Variable"', '김지유'),
     ]);
   } catch (e) { /* 글꼴이 없어도 기본 글꼴로 그려요 */ }
 
@@ -55,6 +56,13 @@ async function start() {
   // ---- 카드 + 케이스 ----
   const face = new THREE.CanvasTexture(drawFront());
   face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
+  // 언어·화면 모드를 바꾸면 카드 앞면과 끈 색을 다시 칠해요
+  const applySite = () => {
+    const site = window.SITE || {};
+    face.image = drawFront(site.lang); face.needsUpdate = true;
+    if (typeof strapMat !== 'undefined') strapMat.color.set(site.theme === 'dark' ? 0x5d6160 : 0x2b2d2a);
+  };
+  window.addEventListener('site:change', () => { applySite(); if (typeof renderAll === 'function') renderAll(); });
   const back = new THREE.CanvasTexture(drawBack());
   back.colorSpace = THREE.SRGBColorSpace;
   // 모서리가 둥근 판 (그림이 0~1로 딱 맞게 붙도록 UV를 다시 잡아요)
@@ -111,7 +119,7 @@ async function start() {
 
   // ---- 고리: 한 줄 끈 → D링 → 회전 고리 → 납작한 걸쇠 → 케이스 홈에 걸린 갈고리 ----
   const metal = new THREE.MeshStandardMaterial({ color: 0xe9ecef, metalness: 1, roughness: 0.22, envMapIntensity: 1.3 });
-  const strapMat = new THREE.MeshStandardMaterial({ color: 0x2b2d2a, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  const strapMat = new THREE.MeshStandardMaterial({ color: (window.SITE && window.SITE.theme === 'dark') ? 0x5d6160 : 0x2b2d2a, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
   const tailTex = new THREE.CanvasTexture(drawStitch()); tailTex.colorSpace = THREE.SRGBColorSpace;
   const tail = new THREE.Mesh(new THREE.PlaneGeometry(STRAP_W * 0.85, TAIL + 0.04),
     new THREE.MeshStandardMaterial({ map: tailTex, roughness: 0.85, side: THREE.DoubleSide }));
@@ -520,7 +528,10 @@ function drawStitch() {
 }
 
 // ---- 카드 앞면 그리기 ----
-function drawFront() {
+// lang: 'ko' | 'en' — 사이트 언어에 맞춰 카드 앞면 글자가 바뀌어요
+function drawFront(lang = (window.SITE && window.SITE.lang) || 'ko') {
+  const ko = lang === 'ko';
+  const NAME = ko ? ['김지유'] : ['JIYU', 'KIM'];
   const W = 1040, H = Math.round(1040 * 1.84 / 1.3);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -529,13 +540,12 @@ function drawFront() {
   g.textBaseline = 'alphabetic';
   // 이름이 카드 폭을 꽉 채우게: 더 넓은 단어(Jiyu) 기준으로 글자 크기를 맞춰요
   g.fillStyle = '#1e1e1e';
-  const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(g.measureText('JIYU').width, g.measureText('KIM').width); };
+  const fitName = (size) => { g.font = `600 ${size}px Inter, "Pretendard Variable", sans-serif`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.04}px`; return Math.max(...NAME.map((n) => g.measureText(n).width)); };
   let fs = 230;
   fs = fs * (W - P * 2) * 0.86 / fitName(fs);
   fitName(fs);
   const top = P + fs * 0.74;
-  g.fillText('JIYU', P - fs * 0.02, top);
-  g.fillText('KIM', P - fs * 0.02, top + fs * 0.86);
+  NAME.forEach((n, k) => g.fillText(n, P - fs * 0.02, top + fs * 0.86 * k));
   if ('letterSpacing' in g) g.letterSpacing = '2px';
 
   const label = (t, y) => {
@@ -553,7 +563,7 @@ function drawFront() {
     return w;
   };
   label('Currently', H - 470);
-  chip('Product Designer', P, H - 370);
+  chip(ko ? '프로덕트 디자이너' : 'Product Designer', P, H - 370);
   label('Previously', H - 250);
   chip('VCD @ SAIC', P, H - 150);
   return c;
