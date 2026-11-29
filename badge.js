@@ -38,6 +38,8 @@ async function start() {
 
   // ---- 카드 ----
   const CW = 1.3, CH = 1.84;               // 카드 크기 (월드 단위)
+  const SW = CW + 0.16, SH = CH + 0.46;     // 투명 케이스 크기 (위쪽에 구멍 자리)
+  const RING = 0.26;                       // 고리에서 케이스 윗변까지
   const face = new THREE.CanvasTexture(drawFront());
   face.colorSpace = THREE.SRGBColorSpace;
   face.anisotropy = 8;
@@ -50,30 +52,57 @@ async function start() {
       new THREE.MeshBasicMaterial({ map: face }),
       new THREE.MeshBasicMaterial({ map: back })]
   );
-  // 투명 비닐 케이스
+  card.position.y = -RING - SH + CH / 2 + 0.08;
+  // 투명 비닐 케이스: 앞·뒤 두 장 (테두리, 구멍 두 개, 클립 넣는 홈, 반사광)
+  const sleeveTex = new THREE.CanvasTexture(drawSleeve(true));
+  sleeveTex.colorSpace = THREE.SRGBColorSpace;
+  const sleeveBackTex = new THREE.CanvasTexture(drawSleeve(false));
+  sleeveBackTex.colorSpace = THREE.SRGBColorSpace;
   const sleeve = new THREE.Mesh(
-    new THREE.BoxGeometry(CW + 0.16, CH + 0.3, 0.03),
-    new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.15, metalness: 0, clearcoat: 1, depthWrite: false })
+    new THREE.PlaneGeometry(SW, SH),
+    new THREE.MeshBasicMaterial({ map: sleeveTex, transparent: true, depthWrite: false })
   );
-  sleeve.position.y = 0.07;
-  // 케이스 위 구멍 + 금속 클립
-  const clip = new THREE.Mesh(
-    new THREE.BoxGeometry(0.12, 0.2, 0.04),
-    new THREE.MeshStandardMaterial({ color: 0xb9bcc2, metalness: 0.9, roughness: 0.3 })
+  sleeve.position.set(0, -RING - SH / 2, 0.02);
+  const sleeveBack = new THREE.Mesh(
+    new THREE.PlaneGeometry(SW, SH),
+    new THREE.MeshBasicMaterial({ map: sleeveBackTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
   );
-  clip.position.y = CH / 2 + 0.3;
+  sleeveBack.position.set(0, -RING - SH / 2, -0.02);
+  sleeveBack.renderOrder = -1;
+  // 금속 고리 + 클립
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9cdd3, metalness: 0.55, roughness: 0.3 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), metal);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.02), metal);
+  stem.position.y = -0.11;
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 8, 16, Math.PI * 1.4), metal);
+  hook.position.y = -0.22; hook.rotation.z = Math.PI * 0.8;
   const group = new THREE.Group();
-  group.add(card, sleeve, clip);
+  group.add(sleeveBack, card, sleeve, ring, stem, hook);
   scene.add(group);
 
-  // ---- 줄 ----
-  const strapMat = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.8 });
-  let strap = null;
+  // ---- 목걸이 줄: 위에서 두 갈래로 내려와 고리에서 만나는 V자 납작한 끈 ----
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x2a2a28, roughness: 0.9, side: THREE.DoubleSide });
+  const SAMPLES = 40, STRAP_W = 0.1;
+  const strapGeo = new THREE.BufferGeometry();
+  const strapPos = new Float32Array(2 * (SAMPLES + 1) * 2 * 3);
+  const idx = [];
+  for (let side = 0; side < 2; side++) {
+    const o = side * (SAMPLES + 1) * 2;
+    for (let k = 0; k < SAMPLES; k++) {
+      const a = o + k * 2, b = a + 1, c = a + 2, d = a + 3;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  strapGeo.setIndex(idx);
+  strapGeo.setAttribute('position', new THREE.BufferAttribute(strapPos, 3));
+  const strap = new THREE.Mesh(strapGeo, strapMat);
+  strap.frustumCulled = false;
+  scene.add(strap);
 
   // ---- 물리 (verlet) ----
-  const N = 13, SEG = 0.2, GRAV = -9.8, DAMP = 0.975;
-  const HANG = CH / 2 + 0.4;               // 줄 끝에서 카드 중심까지
-  let pts = [], anchor = new THREE.Vector3();
+  const M = 10, SEG = 0.26, GRAV = -9.8, DAMP = 0.975, SPREAD = 0.5;
+  const N = 2 * M + 1;                     // 왼쪽 끝 … 고리(가운데) … 오른쪽 끝
+  let pts = [], anchorL = new THREE.Vector3(), anchorR = new THREE.Vector3();
   let cardA = 0, cardAV = 0;                // 카드 흔들림 각도(z축)
   let twist = 0, twistV = 0;                // 카드 좌우 비틀림(y축)
   let view = { w: 1, h: 1 };
@@ -90,16 +119,23 @@ async function start() {
     let ax = 0.5;
     if (getComputedStyle(wrap).position === 'absolute') {
       const right = Math.min(w, (w + 1024) / 2) - 32;
-      ax = (right - 120) / w;
+      ax = (right - 220) / w;
     }
-    anchor.set((ax - 0.5) * view.w, view.h / 2 + 0.2, 0);
-    if (pts.length) { pts[0].p.copy(anchor); pts[0].o.copy(anchor); }
+    const cx = (ax - 0.5) * view.w, top = view.h / 2 + 0.15;
+    anchorL.set(cx - SPREAD, top, 0);
+    anchorR.set(cx + SPREAD, top, 0);
     if (!pts.length) {
       for (let i = 0; i < N; i++) {
-        const p = new THREE.Vector3(anchor.x + i * 0.012, anchor.y - i * SEG, 0);
+        const t = i / (N - 1), depth = 1 - Math.abs(t - 0.5) * 2;
+        const p = new THREE.Vector3(cx + (t - 0.5) * 2 * SPREAD * (1 - depth), top - depth * M * SEG * 0.97, 0);
         pts.push({ p, o: p.clone() });
       }
     }
+    pin();
+  }
+  function pin() {
+    pts[0].p.copy(anchorL); pts[0].o.copy(anchorL);
+    pts[N - 1].p.copy(anchorR); pts[N - 1].o.copy(anchorR);
   }
   layout();
   new ResizeObserver(layout).observe(wrap);
@@ -138,53 +174,60 @@ async function start() {
 
   // ---- 매 프레임 ----
   let last = performance.now();
+  const g = new THREE.Vector3();
   function step(dt) {
-    // 줄 마디: 중력 + 관성
-    for (let i = 1; i < N; i++) {
+    for (let i = 1; i < N - 1; i++) {
       const q = pts[i], v = q.p.clone().sub(q.o).multiplyScalar(DAMP);
       q.o.copy(q.p);
-      q.p.add(v).add(new THREE.Vector3(0, GRAV * dt * dt, 0));
+      // 가운데(고리)는 카드 무게만큼 더 세게 당겨져요
+      g.set(0, GRAV * dt * dt * (i === M ? 6 : 1), 0);
+      q.p.add(v).add(g);
     }
-    pts[0].p.copy(anchor); pts[0].o.copy(anchor);
-    // 잡고 있으면 줄 끝을 마우스 쪽으로 끌어요
-    if (drag && drag.target) {
-      const end = drag.target.clone().sub(drag.offset);
-      end.y += HANG;
-      pts[N - 1].p.lerp(end, 0.5);
-    }
-    // 마디 길이 유지
+    pin();
+    if (drag && drag.target) pts[M].p.lerp(drag.target.clone().sub(drag.offset), 0.5);
     for (let k = 0; k < 24; k++) {
       for (let i = 0; i < N - 1; i++) {
         const a = pts[i].p, b = pts[i + 1].p;
         const d = b.clone().sub(a), len = d.length() || 1e-6;
         const diff = (len - SEG) / len;
-        if (i === 0) b.sub(d.multiplyScalar(diff));
-        else { d.multiplyScalar(diff * 0.5); a.add(d); b.sub(d); }
+        const wa = i === 0 ? 0 : (i === M ? 0.15 : 0.5);
+        const wb = i + 1 === N - 1 ? 0 : (i + 1 === M ? 0.15 : 0.5);
+        const sum = wa + wb || 1;
+        a.add(d.clone().multiplyScalar(diff * wa / sum));
+        b.sub(d.clone().multiplyScalar(diff * wb / sum));
       }
-      pts[0].p.copy(anchor);
+      pin();
     }
-    for (const q of pts) q.p.z *= 0.9; // 앞뒤로는 거의 안 움직이게
+    for (const q of pts) q.p.z *= 0.9;
 
-    // 카드: 줄 끝에 매달린 진자
-    const end = pts[N - 1].p, prev = pts[N - 2].p;
-    const vx = (end.x - pts[N - 1].o.x) / Math.max(dt, 1e-3);
-    const ropeA = Math.atan2(end.x - prev.x, prev.y - end.y);
-    cardAV += (-(cardA - ropeA) * 60 - cardAV * 7 - vx * 2.2) * dt;
+    // 카드: 고리에 매달린 진자
+    const mid = pts[M];
+    const vx = (mid.p.x - mid.o.x) / Math.max(dt, 1e-3);
+    cardAV += (-cardA * 55 - cardAV * 6.5 - vx * 2.4) * dt;
     cardA += cardAV * dt;
     twistV += (-twist * 22 - twistV * 2.4 + vx * 3.2) * dt;
     twist += twistV * dt;
     twist = THREE.MathUtils.clamp(twist, -1.2, 1.2);
-
+    group.position.copy(mid.p);
     group.rotation.set(0, twist, cardA);
-    const down = new THREE.Vector3(Math.sin(cardA), -Math.cos(cardA), 0).multiplyScalar(HANG);
-    group.position.copy(end).add(down);
   }
 
+  const tmp = new THREE.Vector3();
   function drawStrap() {
-    if (strap) { strap.geometry.dispose(); scene.remove(strap); }
-    const curve = new THREE.CatmullRomCurve3(pts.map((q) => q.p.clone()));
-    strap = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.045, 8, false), strapMat);
-    scene.add(strap);
+    let o = 0;
+    for (const half of [pts.slice(0, M + 1), pts.slice(M).reverse()]) {
+      const curve = new THREE.CatmullRomCurve3(half.map((q) => q.p.clone()));
+      const sp = curve.getPoints(SAMPLES);
+      for (let k = 0; k <= SAMPLES; k++) {
+        const t = curve.getTangent(k / SAMPLES, tmp);
+        const nx = -t.y * STRAP_W / 2, ny = t.x * STRAP_W / 2;
+        const p = sp[k];
+        strapPos.set([p.x - nx, p.y - ny, p.z - 0.03, p.x + nx, p.y + ny, p.z - 0.03], o);
+        o += 6;
+      }
+    }
+    strapGeo.attributes.position.needsUpdate = true;
+    strapGeo.computeVertexNormals();
   }
 
   function frame(now) {
@@ -197,7 +240,7 @@ async function start() {
     if (!reduce) requestAnimationFrame(frame);
   }
   // 처음엔 살짝 흔들리며 등장
-  pts.forEach((q, i) => { q.o.x -= i * 0.004; });
+  pts.forEach((q, i) => { q.o.x -= Math.max(0, M - Math.abs(i - M)) * 0.006; });
   if (reduce) { for (let i = 0; i < 400; i++) step(1 / 180); frame(performance.now()); }
   else requestAnimationFrame(frame);
   wrap.classList.add('is-3d');
@@ -252,6 +295,38 @@ function drawBack() {
   g.font = '400 22px "Geist Mono", ui-monospace, monospace';
   g.textAlign = 'center';
   g.fillText('JIYUKIM.COM', W / 2, H / 2);
+  return c;
+}
+
+// ---- 투명 케이스 그리기 (앞면: 테두리·구멍·홈·반사광 / 뒷면: 흐린 판) ----
+function drawSleeve(front) {
+  const SW = 1.3 + 0.16, SH = 1.84 + 0.46, S = 700;
+  const W = Math.round(S * SW), H = Math.round(S * SH);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const r = 26;
+  // 비닐 바탕
+  round(g, 3, 3, W - 6, H - 6, r);
+  g.fillStyle = front ? 'rgba(255,255,255,0.10)' : 'rgba(240,242,245,0.55)';
+  g.fill();
+  if (front) {
+    // 반사광
+    const sh = g.createLinearGradient(0, 0, W, H);
+    sh.addColorStop(0, 'rgba(255,255,255,0.35)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)');
+    sh.addColorStop(0.62, 'rgba(255,255,255,0)'); sh.addColorStop(0.7, 'rgba(255,255,255,0.18)'); sh.addColorStop(0.78, 'rgba(255,255,255,0)');
+    g.save(); round(g, 3, 3, W - 6, H - 6, r); g.clip(); g.fillStyle = sh; g.fillRect(0, 0, W, H); g.restore();
+  }
+  // 바깥 테두리 + 안쪽 용착선
+  g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.16)';
+  round(g, 3, 3, W - 6, H - 6, r); g.stroke();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,0.08)';
+  round(g, 16, 16, W - 32, H - 32, r - 10); g.stroke();
+  // 위쪽 칸: 구멍 두 개 + 가운데 클립 홈 + 칸 나누는 선
+  const head = Math.round(S * 0.3);
+  g.beginPath(); g.moveTo(16, head); g.lineTo(W - 16, head); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.2)';
+  for (const x of [W * 0.15, W * 0.85]) { g.beginPath(); g.arc(x, head * 0.52, 22, 0, Math.PI * 2); g.stroke(); }
+  round(g, W / 2 - 90, head * 0.52 - 14, 180, 28, 14); g.stroke();
   return c;
 }
 
