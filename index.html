@@ -120,7 +120,7 @@
   .cases { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
   .case {
     display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 32px;
-    padding: 40px 0; border-top: 1px solid var(--line); background: #fff;
+    padding: 24px 0; border-top: 1px solid var(--line); background: #fff;
   }
   .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 16px 0 0; }
   /* 소개 아래 라벨 */
@@ -129,7 +129,7 @@
   /* 카드에 마우스를 올리면 마우스 옆에 뜨는 버튼 */
   .case { cursor: pointer; }
   .case[data-cta-kind="off"] { cursor: default; }
-  .case-text h3 .lock { width: 18px; height: 18px; margin-left: 8px; vertical-align: 1px; color: #9aa1a9; }
+  .case-text h3 .lock { width: 16px; height: 16px; margin-left: 6px; vertical-align: 0; color: #9aa1a9; }
   .cursor-tip {
     position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
     display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 100px;
@@ -141,7 +141,8 @@
   .cursor-tip.off { background: var(--pill-off); color: #f0f1f2; }
   .cursor-tip svg { width: 14px; height: 14px; }
   @media (hover: none) { .cursor-tip { display: none; } }
-  .case-text h3 { margin: 2px 0 0; font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: -.01em; color: var(--head); }
+  /* 작업 제목: 소개 문장과 같은 설정 (24px / 28px, 굵기 500, 자간 -0.01em) */
+  .case-text h3 { margin: 2px 0 0; font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.01em; color: #1e1e1e; }
   .case-text p { margin: 0; font-size: 16px; line-height: 24px; color: var(--body); word-break: keep-all; }
   .pill {
     align-self: flex-start; margin-top: 24px;
@@ -197,9 +198,8 @@
     .hero { padding-top: 64px; padding-bottom: 72px; }
     .nav { grid-template-columns: 1fr auto; }
     .where { display: none; }
-    .case { grid-template-columns: 1fr; gap: 20px; padding: 24px 0 32px; }
+    .case { grid-template-columns: 1fr; gap: 20px; padding: 16px 0 28px; }
     .case-text { padding: 0; }
-    .case-text h3 { font-size: 26px; line-height: 34px; }
     .case-media { order: -1; min-height: 300px; padding: 24px; }
     .phone.b { transform: translateY(16px); }
     .phone { width: 110px; border-radius: 20px; }
