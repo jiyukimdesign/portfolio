@@ -37,7 +37,7 @@
     --nav-font: var(--ui);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
     margin: 0;
     background: var(--bg);
@@ -143,11 +143,19 @@
   /* ---------- 케이스 스터디 ---------- */
   .section-title { margin: 0 0 24px; font-family: var(--sans); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #1e1e1e; }
   /* 각 작업 사이를 선 하나로 나눠요 (박스 없음) */
-  .cases { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+  /* 구분선과 마우스 올렸을 때 배경은 화면 양 끝까지 이어져요 */
+  .cases { position: relative; display: flex; flex-direction: column; }
+  .cases::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 100vw; transform: translateX(-50%); border-bottom: 1px solid var(--line); }
   .case {
+    position: relative; isolation: isolate;
     display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 32px;
-    padding: 24px 0; border-top: 1px solid var(--line); background: #fff;
+    padding: 24px 0;
   }
+  .case::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+    border-top: 1px solid var(--line); background: #fff; transition: background-color .25s ease;
+  }
+  @media (hover: hover) { .case:hover::before { background: var(--panel); } }
   .case-text { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 16px 0 0; }
   /* 소개 아래 라벨 */
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
@@ -180,7 +188,7 @@
   a.case:hover .pill { background: #4f5463; }
   .pill.off { background: var(--pill-off); color: #f0f1f2; }
   .pill svg { width: 15px; height: 15px; }
-  .case-media { position: relative; overflow: hidden; min-height: 440px; border-radius: 0; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px; }
+  .case-media { position: relative; min-height: 440px; border-radius: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 20px; padding: 40px; }
   .case-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* 이미지 없을 때 보이는 폰 모양 자리 표시 */
   .phone {
