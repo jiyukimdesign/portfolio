@@ -82,7 +82,7 @@ async function start() {
     new THREE.PlaneGeometry(SW * 1.45, SH * 1.3),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(drawShadow()), transparent: true, depthWrite: false, toneMapped: false })
   );
-  shadow.position.set(0.04, SLEEVE_TOP - SH / 2 - 0.14, -0.25);
+  shadow.position.set(0.42, SLEEVE_TOP - SH / 2 - 0.3, -0.6);   // 샘 청 것처럼 오른쪽 아래로 길게 지는 그림자
   shadow.renderOrder = -2;
   // 비닐 광택: 카드가 기울고 비틀릴 때마다 빛 줄기가 표면을 미끄러지듯 지나가요
   // 흰색 빛만 쓰고, 빛의 세기는 흑백 그림(alphaMap)으로 정해요 → 회색 테두리가 안 생겨요
@@ -156,8 +156,8 @@ async function start() {
   const strap = new THREE.Mesh(strapGeo, strapMat);
   strap.frustumCulled = false;
   scene.add(strap);
-  const strapShadow = new THREE.Mesh(strapGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.08, depthWrite: false }));
-  strapShadow.position.set(0.05, -0.06, -0.3);
+  const strapShadow = new THREE.Mesh(strapGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1, depthWrite: false }));
+  strapShadow.position.set(0.4, -0.22, -0.6);
   strapShadow.frustumCulled = false;
   scene.add(strapShadow);
 
@@ -181,9 +181,10 @@ async function start() {
     view = { w: vh * camera.aspect, h: vh };
     // 넓은 화면: 콘텐츠 오른쪽 끝 근처에 매달고, 좁은 화면: 가운데
     const cx = 0, top = view.h / 2 + 0.15;   // 가운데에서 내려와요
-    anchorL.set(cx - SPREAD, top, 0);
-    anchorR.set(cx + SPREAD, top, 0);
-    L0 = Math.hypot(SPREAD, DEPTH) - 0.02;
+    const sp = Math.min(SPREAD, view.w * 0.16);   // 좁은 화면에선 위쪽 간격을 줄여 메뉴를 안 가려요
+    anchorL.set(cx - sp, top, 0);
+    anchorR.set(cx + sp, top, 0);
+    L0 = Math.hypot(sp, DEPTH) - 0.02;
     if (!ready) { J.set(cx + 0.35, top - DEPTH + 0.55, 0); V.set(0, 0, 0); ready = true; } // 처음엔 살짝 들린 채 시작해서 통 튕기며 자리잡아요
   }
   layout();
@@ -339,8 +340,8 @@ function drawShadow() {
   // ctx.filter(blur)는 사파리에서 안 먹어서 날카로운 경계가 생겨요 → shadowBlur로 흐리게 그려요
   const c = document.createElement('canvas'); c.width = 256; c.height = 360;
   const g = c.getContext('2d');
-  g.shadowColor = 'rgba(0,0,0,0.2)';
-  g.shadowBlur = 34;
+  g.shadowColor = 'rgba(0,0,0,0.26)';
+  g.shadowBlur = 26;
   g.shadowOffsetX = 1000;
   g.fillStyle = '#000';
   g.fillRect(52 - 1000, 52, 152, 256);   // 사각형은 캔버스 밖에, 흐린 그림자만 안쪽에 남아요
@@ -419,7 +420,7 @@ function drawSleeve(front) {
   const r = 26;
   // 비닐 바탕
   round(g, 3, 3, W - 6, H - 6, r);
-  g.fillStyle = front ? 'rgba(255,255,255,0.04)' : 'rgba(238,240,243,0.3)';
+  g.fillStyle = front ? 'rgba(255,255,255,0.02)' : 'rgba(236,238,241,0.07)';  // 거의 투명한 비닐
   g.fill();
   if (front) {
     // 반사광
