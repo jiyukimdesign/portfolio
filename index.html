@@ -8,6 +8,7 @@
 <meta name="description" content="사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너 김지유의 포트폴리오.">
 <meta property="og:title" content="Jiyu Kim | Product Designer">
 <meta property="og:description" content="사용자와 팀 사이에서 의도를 번역하는 프로덕트 디자이너 김지유의 포트폴리오.">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   /* Geist Mono (Vercel, SIL Open Font License, fonts/Geist-OFL-LICENSE.txt) */
@@ -108,6 +109,31 @@
 
   /* ---------- 소개 (mr-march.com 스타일) ---------- */
   .hero { padding-top: 104px; padding-bottom: 112px; }
+
+  /* ---------- 목걸이 ID 카드 (badge.js) ---------- */
+  .badge { position: absolute; top: 0; left: 0; width: 100%; height: 720px; z-index: 5; pointer-events: none; }
+  .badge canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .12)) drop-shadow(0 1px 1px rgba(0, 0, 0, .08)); }
+  body.badge-hover { cursor: grab; }
+  body.badge-grabbing, body.badge-grabbing * { cursor: grabbing !important; user-select: none; }
+  /* 3D가 안 될 때 보이는 HTML 카드 */
+  .badge-fallback {
+    position: absolute; top: 230px; right: max(152px, calc((100% - 1024px) / 2 + 152px)); width: 176px; height: 250px;
+    padding: 20px 16px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #ececec, 0 18px 40px rgba(0, 0, 0, .1);
+    transform: rotate(4deg); display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .badge-fallback::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 230px; margin-left: -3px; background: #1d1d1f; }
+  .badge-fallback .bn { font-size: 34px; line-height: 32px; font-weight: 600; letter-spacing: -.03em; color: #1e1e1e; }
+  .badge-fallback .bn span { color: #9a9a9a; }
+  .badge-fallback .bl { font-family: var(--ui); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
+  .badge-fallback .bv { font-size: 12px; color: #1e1e1e; margin-bottom: 8px; }
+  .badge-fallback .bc { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #1e1e1e; color: #fff; font-size: 11px; }
+  .badge.is-3d .badge-fallback { display: none; }
+  @media (min-width: 901px) { .hero { min-height: 560px; } }
+  @media (max-width: 900px) {
+    .badge { position: relative; height: 480px; margin-top: -24px; }
+    .badge-fallback { right: auto; left: 50%; margin-left: -88px; top: 150px; }
+    .badge-fallback::before { height: 150px; }
+  }
   /* Hi there / Selected Work: 소개 문장과 같은 크기 (24px / 28px, 굵기 500, 자간 -0.66px) */
   .hero h1 { margin: 0; font-family: var(--sans); font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.0275em; color: #1e1e1e; }
   /* 소개 문장: ericsin.com 소개(24px / 28px, 굵기 500, 자간 -0.66px)와 같은 설정. 회색 문장 안에 강조 단어만 진하게 */
@@ -254,6 +280,15 @@
 <main id="top">
 
   <!-- 소개 -->
+  <!-- 목걸이 ID 카드: 카드를 잡아 끌 수 있어요 (badge.js) -->
+  <div class="badge" id="badge" aria-label="Jiyu Kim ID 카드. Currently Product Designer, Seoul. Previously VCD @ SAIC" role="img">
+    <canvas id="badge-canvas" aria-hidden="true"></canvas>
+    <div class="badge-fallback" aria-hidden="true">
+      <div class="bn">Jiyu<br><span>Kim</span></div>
+      <div><div class="bl">Currently</div><div class="bv">Product Designer, Seoul</div><div class="bl">Previously</div><span class="bc">VCD @ SAIC</span></div>
+    </div>
+  </div>
+
   <section class="wrap hero">
     <div>
       <h1>Hi there! I’m Jiyu.</h1>
@@ -415,5 +450,6 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
   })();
 </script>
+<script type="module" src="badge.js"></script>
 </body>
 </html>
