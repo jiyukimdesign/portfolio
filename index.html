@@ -12,9 +12,8 @@
 <style>
   /* Geist Mono (Vercel, SIL Open Font License, fonts/Geist-OFL-LICENSE.txt) */
   @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  /* 한글이 섞인 문장용: 띄어쓰기와 쉼표·마침표는 Pretendard로 빼서 한글 사이가 벌어져 보이지 않게 해요 */
-  @font-face { font-family: "Geist Mono KR"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
-    unicode-range: U+0021-002B, U+002D, U+002F-007E, U+00A0-024F, U+2010-2027, U+2030-205E, U+2190-21FF, U+2122; }
+  /* Inter (SIL Open Font License, fonts/Inter-OFL-LICENSE.txt): SF Pro와 비슷한 무료 폰트. 본문 영어용 */
+  @font-face { font-family: "Inter"; src: url("fonts/Inter-Variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
     --bg: #ffffff;
     --head: #253746;      /* 제목 */
@@ -27,13 +26,14 @@
     --dark: #2c2e35;      /* 푸터 */
     --edge: 32px;
     --max: 1024px;
-    /* 영어는 전부 Geist Mono, 한글은 Geist Mono에 없어서 자동으로 Pretendard로 보여요 */
-    --sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
+    /* 본문 영어는 Inter, 한글은 Inter에 없어서 자동으로 Pretendard로 보여요 */
+    --sans: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --mono: var(--sans);
     --serif: var(--sans);
-    --ui: var(--sans);
-    --nav-font: var(--sans);
-    --kr: "Geist Mono KR", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+    --kr: var(--sans);
+    /* 상단 메뉴와 푸터만 Geist Mono */
+    --ui: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
+    --nav-font: var(--ui);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -171,8 +171,6 @@
   .foot .icons a { display: flex; color: rgba(0, 0, 0, .5); transition: color .15s ease; }
   .foot .icons a:hover { color: rgba(0, 0, 0, .85); }
 
-  /* 한글이 들어가는 글은 영어만 Geist Mono, 한글과 띄어쓰기는 Pretendard */
-  .hero p, .case-text h3, .case-text p, .case-text .mono, .journal p.lead, .post .t, .post .d, .drop .t, .drop .s { font-family: var(--kr); }
 
   /* ---------- 모바일 ---------- */
   @media (max-width: 760px) {
