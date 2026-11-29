@@ -6,12 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jiyu Kim | Product Designer</title>
 <script>
-  // 언어·화면 모드를 그리기 전에 정해서 깜빡임이 없게 해요 (기본: 한국어, 라이트)
+  // 언어를 그리기 전에 정해서 깜빡임이 없게 해요 (기본: 한국어). 화면은 라이트만 써요
   (function () {
     var lang = 'ko', theme = 'light';
-    try { lang = localStorage.getItem('site-lang') || lang; theme = localStorage.getItem('site-theme') || theme; } catch (e) {}
+    try { lang = localStorage.getItem('site-lang') || lang; } catch (e) {}
     if (lang !== 'en') lang = 'ko';
-    if (theme !== 'dark') theme = 'light';
     window.SITE = { lang: lang, theme: theme };
     document.documentElement.lang = lang;
     document.documentElement.setAttribute('data-theme', theme);
@@ -281,42 +280,7 @@
   .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
   :lang(ko) .bigname { letter-spacing: -.035em; }
 
-  /* ---------- 다크 모드 ---------- */
   :root { --ink: #111111; --faint: rgba(0, 0, 0, .32); }
-  html { color-scheme: light; transition: background-color .3s ease; }
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #0f1011; --head: #eceef0; --body: #a3aab2; --nav: rgba(255, 255, 255, .6);
-    --line: #26282c; --panel: #17181a; --pill: #3b3e46; --pill-off: #3b3d43;
-    --ink: #f2f2f2; --faint: rgba(255, 255, 255, .34);
-  }
-  html[data-theme="dark"] body { background: var(--bg); }
-  html[data-theme="dark"] .site-head.scrolled { background: rgba(15, 16, 17, .8); }
-  html[data-theme="dark"] .menu .top:hover, html[data-theme="dark"] .menu li:hover > .top, html[data-theme="dark"] .menu .top[aria-expanded="true"] { color: rgba(255, 255, 255, .92); }
-  html[data-theme="dark"] .menu .top:focus-visible { outline-color: #fff; }
-  html[data-theme="dark"] .drop { background: #17181a; border-color: #2a2c30; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
-  html[data-theme="dark"] .drop a:hover { background: #202226; }
-  html[data-theme="dark"] .drop .ic { background: #1f2124; border-color: #2a2c30; color: #a3aab2; }
-  html[data-theme="dark"] .drop .t { color: #f2f2f2; }
-  html[data-theme="dark"] .drop .s { color: #8a9098; }
-  html[data-theme="dark"] .bigname,
-  html[data-theme="dark"] .section-title,
-  html[data-theme="dark"] .case-text h3,
-  html[data-theme="dark"] .journal h2 { color: #f2f2f2; }
-  html[data-theme="dark"] .case::before { background: var(--bg); }
-  html[data-theme="dark"] .tag { background: #1f2124; color: #a3aab2; }
-  html[data-theme="dark"] .cursor-tip.off, html[data-theme="dark"] .pill.off { color: #c9cdd2; }
-  html[data-theme="dark"] .unlock-row { background: #17181a; border-color: #34373c; }
-  html[data-theme="dark"] .unlock-row:focus-within { border-color: #f2f2f2; }
-  html[data-theme="dark"] .unlock-row input { color: #f2f2f2; }
-  html[data-theme="dark"] .unlock-row button { background: #f2f2f2; color: #111; }
-  html[data-theme="dark"] .unlock-msg { color: #f0857e; }
-  html[data-theme="dark"] .unlock-msg.ok { color: #7fd1a1; }
-  html[data-theme="dark"] .post { background: #17181a; }
-  html[data-theme="dark"] .post .thumb { background: #24262a; }
-  html[data-theme="dark"] .foot { border-top-color: #26282c; }
-  html[data-theme="dark"] .foot .copy, html[data-theme="dark"] .foot .icons a { color: rgba(255, 255, 255, .5); }
-  html[data-theme="dark"] .foot .icons a:hover { color: rgba(255, 255, 255, .88); }
 
   /* ---------- 모바일 ---------- */
   @media (max-width: 760px) {
@@ -349,9 +313,6 @@
       <div class="prefs">
         <span class="seg" role="group" aria-label="Language">
           <button type="button" data-set-lang="ko" aria-pressed="true">KO</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-        </span>
-        <span class="seg" role="group" aria-label="Theme">
-          <button type="button" data-set-theme="light" aria-pressed="true">Light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
         </span>
       </div>
     </div>
@@ -482,7 +443,7 @@
 <span class="cursor-tip" id="cursor-tip" aria-hidden="true"></span>
 
 <script>
-  // 언어(KO/EN)·화면 모드(LIGHT/DARK): 고른 값은 이 브라우저에 기억해요
+  // 언어(KO/EN): 고른 값은 이 브라우저에 기억해요
   (function () {
     var root = document.documentElement;
     function setAttrText(el, lang) {
@@ -498,17 +459,11 @@
       root.lang = S.lang; root.setAttribute('data-theme', S.theme);
       document.querySelectorAll('[data-ko],[data-en],[data-ko-alt],[data-ko-aria-label],[data-ko-cta]').forEach(function (el) { setAttrText(el, S.lang); });
       document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === S.lang)); });
-      document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-theme') === S.theme)); });
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', S.theme === 'dark' ? '#0f1011' : '#ffffff');
       window.dispatchEvent(new CustomEvent('site:change', { detail: S }));
     }
     function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.addEventListener('click', function () { window.SITE.lang = b.getAttribute('data-set-lang'); save('site-lang', window.SITE.lang); apply(); });
-    });
-    document.querySelectorAll('[data-set-theme]').forEach(function (b) {
-      b.addEventListener('click', function () { window.SITE.theme = b.getAttribute('data-set-theme'); save('site-theme', window.SITE.theme); apply(); });
     });
     window.SITE.t = function (ko, en) { return window.SITE.lang === 'en' ? en : ko; };
     apply();
