@@ -56,23 +56,35 @@ async function start() {
   face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
   const back = new THREE.CanvasTexture(drawBack());
   back.colorSpace = THREE.SRGBColorSpace;
-  const edge = new THREE.MeshBasicMaterial({ color: 0xe6e6e6 });
-  const card = new THREE.Mesh(
-    new THREE.BoxGeometry(CW, CH, 0.012),
-    [edge, edge, edge, edge, new THREE.MeshBasicMaterial({ map: face, toneMapped: false }), new THREE.MeshBasicMaterial({ map: back, toneMapped: false })]
-  );
+  // 모서리가 둥근 판 (그림이 0~1로 딱 맞게 붙도록 UV를 다시 잡아요)
+  const roundedPlane = (W, H, r) => {
+    const w = W / 2, h = H / 2, sh = new THREE.Shape();
+    sh.moveTo(-w + r, h); sh.lineTo(w - r, h); sh.quadraticCurveTo(w, h, w, h - r); sh.lineTo(w, -h + r);
+    sh.quadraticCurveTo(w, -h, w - r, -h); sh.lineTo(-w + r, -h); sh.quadraticCurveTo(-w, -h, -w, -h + r);
+    sh.lineTo(-w, h - r); sh.quadraticCurveTo(-w, h, -w + r, h);
+    const geo = new THREE.ShapeGeometry(sh, 10), uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + w) / W, (pos.getY(i) + h) / H);
+    return geo;
+  };
+  const CARD_R = 0.09, SLEEVE_R = 0.13;     // 카드·케이스 모서리 둥글기
+  const card = new THREE.Group();
+  const cardFront = new THREE.Mesh(roundedPlane(CW, CH, CARD_R), new THREE.MeshBasicMaterial({ map: face, toneMapped: false }));
+  cardFront.position.z = 0.006;
+  const cardBack = new THREE.Mesh(roundedPlane(CW, CH, CARD_R), new THREE.MeshBasicMaterial({ map: back, toneMapped: false }));
+  cardBack.rotation.y = Math.PI; cardBack.position.z = -0.006;
+  card.add(cardFront, cardBack);
   card.position.y = SLEEVE_TOP - SH + CH / 2 + 0.08;
 
   const sleeveTex = new THREE.CanvasTexture(drawSleeve(true)); sleeveTex.colorSpace = THREE.SRGBColorSpace;
   const sleeveBackTex = new THREE.CanvasTexture(drawSleeve(false)); sleeveBackTex.colorSpace = THREE.SRGBColorSpace;
   // 앞면: 반들반들한 비닐 (주변 환경이 비쳐서 움직일 때 빛이 흘러요)
   const sleeve = new THREE.Mesh(
-    new THREE.PlaneGeometry(SW, SH),
+    roundedPlane(SW, SH, SLEEVE_R),
     new THREE.MeshPhysicalMaterial({ map: sleeveTex, transparent: true, depthWrite: false, roughness: 0.45, metalness: 0, envMapIntensity: 0.25, specularIntensity: 0.4 })  // 방 안 물체가 또렷하게 비치면 경계선이 생겨서 흐리고 약하게
   );
   sleeve.position.set(0, SLEEVE_TOP - SH / 2, 0.022);
   const sleeveBack = new THREE.Mesh(
-    new THREE.PlaneGeometry(SW, SH),
+    roundedPlane(SW, SH, SLEEVE_R),
     new THREE.MeshPhysicalMaterial({ map: sleeveBackTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5, envMapIntensity: 0.2 })
   );
   sleeveBack.position.set(0, SLEEVE_TOP - SH / 2, -0.022);
@@ -88,15 +100,7 @@ async function start() {
   // 흰색 빛만 쓰고, 빛의 세기는 흑백 그림(alphaMap)으로 정해요 → 회색 테두리가 안 생겨요
   const sheenTex = new THREE.CanvasTexture(drawSheen());
   sheenTex.wrapS = sheenTex.wrapT = THREE.ClampToEdgeWrapping;  // 반복하면 이음새에 경계선이 생겨요
-  const sheenShape = (() => {
-    const w = SW / 2, h = SH / 2, r = 0.04, sh = new THREE.Shape();
-    sh.moveTo(-w + r, h); sh.lineTo(w - r, h); sh.quadraticCurveTo(w, h, w, h - r); sh.lineTo(w, -h + r);
-    sh.quadraticCurveTo(w, -h, w - r, -h); sh.lineTo(-w + r, -h); sh.quadraticCurveTo(-w, -h, -w, -h + r);
-    sh.lineTo(-w, h - r); sh.quadraticCurveTo(-w, h, -w + r, h);
-    const geo = new THREE.ShapeGeometry(sh, 6), uv = geo.attributes.uv, pos = geo.attributes.position;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + w) / SW, (pos.getY(i) + h) / SH);
-    return geo;
-  })();
+  const sheenShape = roundedPlane(SW, SH, SLEEVE_R);
   const sheen = new THREE.Mesh(
     sheenShape,
     new THREE.MeshBasicMaterial({ color: 0xffffff, alphaMap: sheenTex, transparent: true, depthWrite: false, toneMapped: false })
@@ -156,8 +160,29 @@ async function start() {
   const strap = new THREE.Mesh(strapGeo, strapMat);
   strap.frustumCulled = false;
   scene.add(strap);
-  const strapShadow = new THREE.Mesh(strapGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1, depthWrite: false }));
-  strapShadow.position.set(0.4, -0.22, -0.6);
+  // 끈 그림자: 끈보다 넓은 띠에 가장자리가 흐려지는 그림을 씌워서 부드럽게
+  const shadowGeo = new THREE.BufferGeometry();
+  const shadowPos = new Float32Array(strapPos.length);
+  const shadowUV = new Float32Array((strapPos.length / 3) * 2);
+  // u: 끈 폭 방향(가장자리 흐리게), v: 끈 길이 방향(고리 쪽 끝을 흐리게)
+  for (let v = 0; v < shadowUV.length / 2; v++) { shadowUV[v * 2] = v % 2; shadowUV[v * 2 + 1] = Math.floor((v % ((SAMPLES + 1) * 2)) / 2) / SAMPLES; }
+  shadowGeo.setIndex(idx);
+  shadowGeo.setAttribute('position', new THREE.BufferAttribute(shadowPos, 3));
+  shadowGeo.setAttribute('uv', new THREE.BufferAttribute(shadowUV, 2));
+  const softEdge = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0);
+    gr.addColorStop(0, '#000'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#000');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    // 캔버스 위쪽(= v 1, 고리 쪽)으로 갈수록 검게 덮어서 사라지게
+    const fade = g.createLinearGradient(0, 0, 0, 64);
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.08, 'rgba(0,0,0,1)'); fade.addColorStop(0.3, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fade; g.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.flipY = true;
+    return t;
+  })();
+  const strapShadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: softEdge, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide }));
+  strapShadow.position.set(0.32, -0.2, -0.6);
   strapShadow.frustumCulled = false;
   scene.add(strapShadow);
 
@@ -208,7 +233,7 @@ async function start() {
     const r = wrap.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
     setRay(e);
-    return ray.intersectObjects([card, sleeve], false).length > 0;
+    return ray.intersectObjects([cardFront, cardBack, sleeve], false).length > 0;
   }
   window.addEventListener('pointerdown', (e) => {
     if (!hit(e)) return;
@@ -276,16 +301,21 @@ async function start() {
       const len = A.distanceTo(B), slack = Math.max(0, L0 - len);
       Q.copy(A).add(B).multiplyScalar(0.5);
       Q.y -= Math.sqrt(slack * L0) * 0.75;
+      // 처진 곡선이 고리보다 아래로 내려가면 끈이 고리 근처에서 접혀 보여요 → 고리 높이 위로 제한
+      Q.y = Math.max(Q.y, Math.min(A.y, B.y) + 0.06);
       for (let k = 0; k <= SAMPLES; k++) {
         const t = k / SAMPLES, u = 1 - t;
         P.set(u * u * A.x + 2 * u * t * Q.x + t * t * B.x, u * u * A.y + 2 * u * t * Q.y + t * t * B.y, -0.01);
         Tn.set(2 * u * (Q.x - A.x) + 2 * t * (B.x - Q.x), 2 * u * (Q.y - A.y) + 2 * t * (B.y - Q.y), 0).normalize();
         const nx = -Tn.y * STRAP_W / 2, ny = Tn.x * STRAP_W / 2;
         strapPos.set([P.x - nx, P.y - ny, P.z, P.x + nx, P.y + ny, P.z], o);
+        // 그림자 폭은 그대로 두고, 고리 쪽 끝은 그림(alphaMap)으로 흐리게 사라지게 해요
+        shadowPos.set([P.x - nx * 2.6, P.y - ny * 2.6, P.z, P.x + nx * 2.6, P.y + ny * 2.6, P.z], o);
         o += 6;
       }
     }
     strapGeo.attributes.position.needsUpdate = true;
+    shadowGeo.attributes.position.needsUpdate = true;
     strapGeo.computeVertexNormals();
     group.position.copy(J);
     group.rotation.set(pitch, twist, phi, 'ZYX');
@@ -389,13 +419,10 @@ function drawFront() {
     g.fillStyle = '#ffffff'; g.fillText(t, x + 28, y - 4);
     return w;
   };
-  label('Previously', H - 470);
-  chip('VCD @ SAIC', P, H - 370);
-  label('Currently', H - 250);
-  g.fillStyle = '#1e1e1e';
-  g.font = '500 56px "Pretendard Variable", Inter, sans-serif';
-  if ('letterSpacing' in g) g.letterSpacing = '-0.5px';
-  g.fillText('Product Designer, Seoul', P, H - 175);
+  label('Currently', H - 470);
+  chip('Product Designer', P, H - 370);
+  label('Previously', H - 250);
+  chip('VCD @ SAIC', P, H - 150);
   return c;
 }
 
@@ -417,7 +444,7 @@ function drawSleeve(front) {
   const W = Math.round(S * SW), H = Math.round(S * SH);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const r = 26;
+  const r = Math.round(S * 0.13);   // 3D 판 모서리(SLEEVE_R)와 같게
   // 비닐 바탕
   round(g, 3, 3, W - 6, H - 6, r);
   g.fillStyle = front ? 'rgba(255,255,255,0.02)' : 'rgba(236,238,241,0.07)';  // 거의 투명한 비닐
