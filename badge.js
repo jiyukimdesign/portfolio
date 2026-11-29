@@ -13,7 +13,8 @@ function hasWebGL() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
 }
 
-if (wrap && canvas && hasWebGL()) start();
+if (wrap && canvas && hasWebGL()) start().catch(() => wrap.classList.add('no-3d'));
+else if (wrap) wrap.classList.add('no-3d');
 
 async function start() {
   // 카드 앞면에 쓰는 글꼴이 다 불러와진 뒤에 그려요

@@ -132,11 +132,15 @@
   }
   .badge-fallback::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 6px; height: 300px; margin-left: -3px; background: #1d1d1f; }
   .badge-fallback .bn { font-size: 34px; line-height: 32px; font-weight: 600; letter-spacing: -.03em; color: #1e1e1e; }
-  .badge-fallback .bn span { color: #9a9a9a; }
-  .badge-fallback .bl { font-family: var(--ui); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
+  .badge-fallback .bn span { color: #1e1e1e; }
+  .badge-fallback .bl { font-style: italic; font-family: var(--ui); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: #8a8a8a; }
   .badge-fallback .bv { font-size: 12px; color: #1e1e1e; margin-bottom: 8px; }
   .badge-fallback .bc { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #1e1e1e; color: #fff; font-size: 11px; }
   .badge.is-3d .badge-fallback { display: none; }
+  /* 3D 카드를 불러오는 동안엔 아무것도 안 보여요 (예전 모양 카드가 잠깐 보였다 바뀌지 않게). 3D가 안 될 때만 HTML 카드를 보여줘요 */
+  .badge:not(.no-3d) .badge-fallback { visibility: hidden; }
+  .badge canvas { opacity: 0; transition: opacity .5s ease; }
+  .badge.is-3d canvas { opacity: 1; }
   @media (max-width: 760px) {
     .badge { height: 700px; margin-top: -76px; }
     .badge-fallback { top: 230px; margin-left: -100px; width: 200px; height: 290px; }
@@ -300,7 +304,7 @@
     <p class="bigname" id="bigname" aria-hidden="true"><span>Jiyu Kim</span></p>
     <canvas id="badge-canvas" aria-hidden="true"></canvas>
     <div class="badge-fallback" aria-hidden="true">
-      <div class="bn">Jiyu<br><span>Kim</span></div>
+      <div class="bn">JIYU<br><span>KIM</span></div>
       <div><div class="bl">Currently</div><span class="bc">Product Designer</span><div class="bl" style="margin-top:10px">Previously</div><span class="bc">VCD @ SAIC</span></div>
     </div>
   </div>
@@ -562,5 +566,9 @@
   })();
 </script>
 <script type="module" src="badge.js"></script>
+<script>
+  // 3D 카드가 6초 안에 안 뜨면(네트워크 문제 등) HTML 카드를 보여줘요
+  setTimeout(function () { var b = document.getElementById('badge'); if (b && !b.classList.contains('is-3d')) b.classList.add('no-3d'); }, 6000);
+</script>
 </body>
 </html>
