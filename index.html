@@ -9,7 +9,7 @@
   // 언어를 그리기 전에 정해서 깜빡임이 없게 해요 (기본: 한국어). 화면은 라이트만 써요
   (function () {
     var lang = 'ko', theme = 'light';
-    try { lang = localStorage.getItem('site-lang') || lang; } catch (e) {}
+    try { lang = sessionStorage.getItem('site-lang') || lang; } catch (e) {}
     if (lang !== 'en') lang = 'ko';
     window.SITE = { lang: lang, theme: theme };
     document.documentElement.lang = lang;
@@ -444,7 +444,7 @@
 <span class="cursor-tip" id="cursor-tip" aria-hidden="true"></span>
 
 <script>
-  // 언어(KO/EN): 고른 값은 이 브라우저에 기억해요
+  // 언어(KO/EN): 고른 값은 새로고침해도 유지되고, 창을 닫았다 다시 열면 한국어로 시작해요
   (function () {
     var root = document.documentElement;
     function setAttrText(el, lang) {
@@ -462,7 +462,7 @@
       document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === S.lang)); });
       window.dispatchEvent(new CustomEvent('site:change', { detail: S }));
     }
-    function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function save(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.addEventListener('click', function () { window.SITE.lang = b.getAttribute('data-set-lang'); save('site-lang', window.SITE.lang); apply(); });
     });
