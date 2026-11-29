@@ -142,8 +142,30 @@ async function start() {
   const hook = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.009, 10, 24, Math.PI), metal);
   hook.rotation.set(Math.PI / 2, 0, 0); hook.position.set(0, stemBot, 0);
 
+  // 고리 부품(한 줄 끈~걸쇠) 뒤 그림자: 끈 그림자와 같은 방향·진하기로 이어지게
+  const hwTop = 0.34, hwBot = SLEEVE_TOP + 0.02;   // 끈이 모이는 지점 위부터 슬리브 윗변까지
+  const hwH = hwTop - hwBot;
+  const hwShadowTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 64, 0);
+    gr.addColorStop(0, '#000'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#000');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+    // 위·아래 끝을 부드럽게 흐려 끈 그림자와 자연스럽게 겹치게
+    g.globalCompositeOperation = 'multiply';
+    const v = g.createLinearGradient(0, 0, 0, 128);
+    const f = 0.34 / hwH;
+    v.addColorStop(0, '#000'); v.addColorStop(f, '#fff'); v.addColorStop(1 - 0.06 / hwH, '#fff'); v.addColorStop(1, '#000');
+    g.fillStyle = v; g.fillRect(0, 0, 64, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const hwShadow = new THREE.Mesh(new THREE.PlaneGeometry(STRAP_W * 2.4, hwH),
+    new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: hwShadowTex, transparent: true, opacity: 0.13, depthWrite: false }));
+  hwShadow.position.set(0.24, (hwTop + hwBot) / 2 - 0.14, -0.6);
+  hwShadow.renderOrder = -2;
+
   const group = new THREE.Group();
-  group.add(shadow, sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
+  group.add(shadow, hwShadow, sleeveBack, card, sleeve, sheen, tail, dRing, wrapStrap, sw1, sw2, stem, gate, hook);
   scene.add(group);
 
   // ---- 두 갈래 끈 (납작한 리본) ----
@@ -176,7 +198,7 @@ async function start() {
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     // 캔버스 위쪽(= v 1, 고리 쪽)으로 갈수록 검게 덮어서 사라지게
     const fade = g.createLinearGradient(0, 0, 0, 64);
-    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.08, 'rgba(0,0,0,1)'); fade.addColorStop(0.3, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.22, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,0)');   // 끝은 고리 그림자와 겹치며 자연스럽게 넘어가요
     g.fillStyle = fade; g.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.flipY = true;
     return t;
@@ -187,7 +209,7 @@ async function start() {
   scene.add(strapShadow);
 
   // ---- 물리: 끈 = 늘어날 때만 당기는 스프링, 카드 = 진자 ----
-  const SPREAD = 0.75, DEPTH = 1.25;         // 위쪽 끈 간격(반), 평소 매달린 깊이
+  const SPREAD = 0.75, DEPTH = 0.95;         // 위쪽 끈 간격(반), 평소 매달린 깊이
   const G = 9.8, K = 260, C = 5.5;          // 중력, 끈 탄성, 끈 감쇠
   const PEND = 1.45;                        // 진자 길이 (끈 만나는 점 ~ 카드 중심)
   let anchorL = new THREE.Vector3(), anchorR = new THREE.Vector3(), L0 = 1;
@@ -201,6 +223,9 @@ async function start() {
     const w = Math.max(1, r.width), h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // 영역 높이가 바뀌어도 카드 크기(1단위당 픽셀)는 그대로 유지: 넓은 화면 201px, 좁은 화면은 폭에 맞춰 줄여요
+    const ppu = Math.min(201, w * 0.4);
+    camera.position.z = (h / ppu) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     camera.updateProjectionMatrix();
     const vh = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     view = { w: vh * camera.aspect, h: vh };
