@@ -223,11 +223,8 @@
     transition: transform .4s ease;
   }
   /* 준비 중인 작업: 화면 대신 뿌옇게 흐린 폰 실루엣만 보여줘요 */
-  .case-media.veiled .phone { padding: 0; color: transparent; box-shadow: none; filter: blur(16px) saturate(1.1); opacity: .85;
-    background: linear-gradient(165deg, #e9e3ff 0%, #c9d6ff 45%, #b9c6e6 100%); }
-  .case-media.veiled .phone.b { background: linear-gradient(165deg, #ffe7dc 0%, #ffd2c4 45%, #e6c9c0 100%); }
-  #case-gratitude .case-media.veiled .phone.a { background: linear-gradient(165deg, #fff3d6 0%, #ffe1a8 45%, #e8d3a6 100%); }
-  #case-gratitude .case-media.veiled .phone.b { background: linear-gradient(165deg, #e3f5e6 0%, #bfe6c8 45%, #b5d3bd 100%); }
+  .case-media.veiled .phone { padding: 0; color: transparent; box-shadow: none; filter: blur(14px); opacity: .9;
+    background: linear-gradient(165deg, #2f3138 0%, #1d1f24 100%); }
   .phone:has(img) { width: 180px; padding: 0; overflow: hidden; background: #111; }
   .phone img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
   .phone.b { transform: translateY(24px); }
