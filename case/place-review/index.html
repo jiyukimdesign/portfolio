@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장소 리뷰 신뢰도 개선 · Jiyu Kim</title>
+<script>
+  // 메인 페이지에서 고른 언어를 이어받아요 (같은 탭에서만, 기본: 한국어)
+  (function () { var l = 'ko'; try { l = sessionStorage.getItem('site-lang') || 'ko'; } catch (e) {} if (l !== 'en') l = 'ko'; document.documentElement.lang = l; document.documentElement.setAttribute('data-lang', l);
+    // 글 나타나는 효과: 움직임 줄이기 설정이 아니면 켜요 (스크립트가 안 돌면 그냥 다 보여요)
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('reveal'); })();
+</script>
+<meta name="description" content="장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계">
+<meta property="og:title" content="장소 리뷰 신뢰도 개선 · Jiyu Kim">
+<meta property="og:description" content="장소 선택의 확신을 높이기 위한 현지인 기반 리뷰 신뢰 UX 설계">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* Geist Mono, Inter (SIL Open Font License) */
+  @font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("/fonts/Inter-Variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #ffffff; --ink: #1e1e1e; --body: #515f6b; --muted: #8a9099; --nav: rgba(0, 0, 0, .55);
+    --line: #e8eaed; --panel: #f4f2fb; --accent: #0a63d8; --accent-soft: #e6f0ff; --fill: #1373f0; --fill-h: #0b5fd6; --on-fill: #fff; --bar: #d4e5ff; --bar-h: #b9d5ff; --hero-bg: #1373f0; --hl: 19, 115, 240; --panel: #eef4ff;
+    --sans: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --ui: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
+    --edge: 32px; --max: 1024px; --text: 720px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-behavior: smooth; }
+  /* 글씨 크기는 andreavollendorf.com 케이스 스터디와 같게: 본문 14px/23.2px, H1 32px, H2 24px, 라벨 10·13px, 캡션 12px */
+  body { margin: 0; background: var(--bg); color: rgba(0, 0, 0, .8); font-family: var(--sans); font-size: 14px; line-height: 23.2px; font-weight: 450; letter-spacing: -.005em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+
+  /* 상단 메뉴 (메인과 같은 모양) */
+  .site-head { position: sticky; top: 0; z-index: 40; transition: background-color .25s ease; }
+  .site-head.scrolled { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .nav { display: flex; justify-content: space-between; align-items: flex-start; max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
+    font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--nav); }
+  /* 넓은 화면에선 메뉴 양 끝을 왼쪽 목차 선과 그 대칭 위치에 맞춰요 (본문 720 + 양쪽 200) */
+  @media (min-width: 1180px) {
+    .nav { max-width: calc(var(--text) + 400px); padding-left: 0; padding-right: 0; }
+  }
+  .nav ul { list-style: none; margin: 0; padding: 0; }
+  .nav a { text-decoration: none; color: var(--nav); }
+  .nav a:hover { color: rgba(0, 0, 0, .85); }
+  .where { position: relative; font-variant-numeric: tabular-nums; }
+  /* KO / EN (메인과 같은 모양) */
+  .prefs { position: absolute; left: 0; top: 100%; white-space: nowrap; }
+  .seg { display: flex; align-items: center; gap: 6px; height: 16px; color: rgba(0, 0, 0, .32); }
+  .seg button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(0, 0, 0, .32); transition: color .15s ease; }
+  .seg button::after { content: ""; position: absolute; inset: -8px -4px; }
+  .seg button:hover { color: var(--nav); }
+  .seg button[aria-pressed="true"] { color: #111; }
+  .seg button:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
+  html[data-lang="ko"] [data-lang-block="en"], html[data-lang="en"] [data-lang-block="ko"] { display: none; }
+
+  /* 본문 틀 */
+  /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
+  .wrap { max-width: calc(var(--text) + var(--edge) * 2); margin: 0 auto; padding: 0 var(--edge); }
+  /* 넓은 화면: 본문은 목차 칸(200px) 오른쪽부터 메뉴 오른쪽 끝까지. 글은 720px, 이미지·카드는 끝까지 */
+  /* 오른쪽 끝은 상단 메뉴(WORK·JOURNAL·CONTACT) 글자 시작선까지 */
+  @media (min-width: 1180px) {
+    .wrap { max-width: calc(var(--text) + 400px); padding-left: 200px; padding-right: var(--menu-w, 54px); }
+    /* 글·이미지·카드·표 모두 720px 한 기둥으로, 본문 영역 가운데에 */
+    .wrap > *, section.block > * { max-width: var(--text); margin-left: auto; margin-right: auto; }
+  }
+  .text { max-width: var(--text); }
+  .eyebrow { font-family: var(--ui); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow a { text-decoration: none; }
+  /* 홈으로 (아이콘: Lucide corner-up-left, ISC License) */
+  .home { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--nav); transition: color .15s ease; }
+  .home:hover { color: rgba(0, 0, 0, .85); }
+  .home svg { flex: none; }
+  .home + .eyebrow { display: block; }
+  .eyebrow a:hover { color: var(--ink); }
+
+  /* 히어로 */
+  .hero { padding-top: 72px; }
+  .hero h1 { margin: 12px 0 0; font-size: 32px; line-height: 36.8px; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  .hero .lead { margin: 16px 0 0; font-size: 14px; line-height: 23.2px; color: rgba(0, 0, 0, .8); }
+  /* 성과 카드 (andreavollendorf.com Outcomes 박스와 같은 스타일) */
+  .ocards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+  .ocards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ocard { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+  .ocard .v { margin-bottom: 4px; font-size: 20px; line-height: 1.4; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .ocard .d { font-size: 13px; line-height: 1.45; color: rgba(0, 0, 0, .5); }
+  .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+  /* 가장 작은 글씨는 목차·상단 메뉴와 같은 12px */
+  .meta dt { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 13px; line-height: 18.85px; color: rgba(0, 0, 0, .65); }
+  .hero-img { margin-top: 48px; border-radius: 16px; overflow: hidden; background: var(--hero-bg); display: flex; justify-content: center; align-items: flex-start; gap: 6%; padding: 48px 24px; }
+  .hero-img img { width: 34%; max-width: 240px; border-radius: 22px; box-shadow: 0 24px 48px rgba(0, 0, 0, .25); }
+  .hero-img img + img { margin-top: 40px; }
+
+  /* 목차 */
+  /* 목차: 왼쪽 여백에 고정 (넓은 화면에서만 보여요) */
+  .toc { display: none; position: fixed; top: 160px; left: calc((100vw - var(--text)) / 2 - 200px); width: 152px; z-index: 30; gap: 12px; }
+  .toc .track { position: relative; width: 1.5px; flex: none; border-radius: 1px; background: rgba(0, 0, 0, .08); }
+  .toc .bar { position: absolute; left: 0; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: rgba(0, 0, 0, .8); transition: transform .26s cubic-bezier(.33, 1, .68, 1); }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  /* 목차 글씨는 상단 메뉴와 같게: Geist Mono 12px 대문자 */
+  .toc a { display: block; padding: 3px 0; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: rgba(0, 0, 0, .4); transition: color .2s ease; }
+  .toc a:hover { color: rgba(0, 0, 0, .7); }
+  .toc a.on { color: rgba(0, 0, 0, .85); }
+  @media (min-width: 1180px) { .toc { display: flex; } }
+
+  /* 섹션 */
+  section.block { padding-top: 120px; scroll-margin-top: 72px; }
+  .label { display: flex; align-items: center; gap: 12px; font-family: var(--ui); font-size: 13px; font-weight: 550; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  /* 소제목 옆 가는 줄 (andreavollendorf.com과 같은 방식) */
+  .label::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .08); }
+  h2 { margin: 8px 0 0; font-size: 24px; line-height: 33.6px; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  h3 { margin: 48px 0 0; font-size: 16px; line-height: 24px; font-weight: 550; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  p { margin: 16px 0 0; }
+  .meta .wide { grid-column: 1 / -1; }
+  .find .pct small { display: block; margin-top: 6px; font-size: 12px; font-weight: 450; letter-spacing: 0; color: rgba(0, 0, 0, .5); }
+  p.sub { font-size: 12px; line-height: 18px; color: rgba(0, 0, 0, .5); }
+  .note { margin-top: 24px; padding: 20px 24px; border-radius: 8px; background: #fafafa; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); border: 0; }
+  .note .nl { display: block; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .note p { margin-top: 8px; font-size: 14px; }
+  /* 앱 화면 묶음 (단계별 라벨 + 화면 + 짧은 설명) */
+  .shots-fig { margin-top: 32px; }
+  .shots-fig .screens { display: flex; align-items: stretch; gap: 12px; }
+  .shots-fig .screens + .screens { margin-top: 16px; }
+  .shots-fig .grp { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #f6f7f9; }
+  .shots-fig .grp.win { background: var(--accent-soft); }
+  .shots-fig .grp .tag { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+  .shots-fig .grp.win .tag { background: var(--fill); box-shadow: none; color: var(--on-fill); }
+  .shots-fig .shots { display: flex; gap: 10px; justify-content: center; }
+  .shots-fig .shot { flex: 1; min-width: 0; max-width: 168px; display: flex; flex-direction: column; gap: 8px; }
+  .shots-fig .shot img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px rgba(0, 0, 0, .08); }
+  .shots-fig .shot span { font-size: 12px; line-height: 1.45; color: rgba(0, 0, 0, .6); }
+  .shots-fig .arrow { flex: none; align-self: center; font-size: 14px; color: rgba(0, 0, 0, .3); }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--fill); color: var(--on-fill); font-size: 14px; }
+  .callout b { font-weight: 600; margin-right: 8px; }
+  @media (max-width: 760px) { .shots-fig .screens { flex-wrap: wrap; } .shots-fig .grp { flex-basis: 100% !important; } .shots-fig .arrow { display: none; } }
+  /* Challenge 그래프 (HTML로 그린 막대) */
+  .chart .plot { position: relative; height: 220px; margin-top: 8px; padding: 0 8px; display: flex; align-items: flex-end; gap: 24px; }
+  .chart .grid i { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .06); }
+  .chart .grid i:first-child { background: rgba(0, 0, 0, .18); }
+  .chart .bench { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(0, 0, 0, .28); z-index: 2; pointer-events: none; }
+  .chart .bench span { position: absolute; right: 0; bottom: 4px; padding-left: 8px; background: #fff; font-family: var(--ui); font-size: 12px; letter-spacing: .02em; color: rgba(0, 0, 0, .5); }
+  .chart .col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; }
+  .chart .bar { position: relative; width: min(56px, 70%); border-radius: 4px 4px 0 0; background: var(--bar); transition: background-color .15s ease; }
+  .chart .col.key .bar { background: var(--fill); }
+  .chart .col:hover .bar, .chart .col:focus-visible .bar { background: var(--bar-h); }
+  .chart .col.key:hover .bar, .chart .col.key:focus-visible .bar { background: var(--fill-h); }
+  .chart .val { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 1.25; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .chart .val small { font-size: 12px; font-weight: 450; color: rgba(0, 0, 0, .5); }
+  .chart .sep { align-self: stretch; width: 1px; flex: none; background: rgba(0, 0, 0, .1); }
+  .chart .tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none; white-space: nowrap; padding: 6px 10px; border-radius: 6px; background: #1e1e1e; color: #fff; font-size: 12px; transition: opacity .15s ease, transform .15s ease; z-index: 3; }
+  .chart .col:hover .tip, .chart .col:focus-visible .tip { opacity: 1; transform: translateX(-50%); }
+  .chart .xlabels { display: flex; gap: 24px; padding: 10px 8px 0; font-size: 13px; color: rgba(0, 0, 0, .65); text-align: center; }
+  .chart .xlabels span { flex: 1; }
+  .chart .xlabels .gap { flex: none; width: 1px; }
+  .chart .xlabels .key { color: rgba(0, 0, 0, .85); font-weight: 500; }
+  .chart .ocards { margin-top: 24px; }
+  /* 그래프 막대는 아래에서 자라나요 */
+  html.reveal .chart.rv .bar { transform: scaleY(0); transform-origin: bottom; transition: transform 1s cubic-bezier(.22, 1, .36, 1) .25s; }
+  html.reveal .chart.rv .col:nth-child(4) .bar { transition-delay: .33s; } html.reveal .chart.rv .col:nth-child(5) .bar { transition-delay: .41s; } html.reveal .chart.rv .col:nth-child(7) .bar { transition-delay: .55s; }
+  html.reveal .chart.rv.in .bar { transform: none; }
+
+  /* 가로 막대 (설문) */
+  .hbars { margin-top: 28px; }
+  .hbars h4 { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: rgba(0, 0, 0, .85); }
+  .hbars + .hbars { margin-top: 28px; }
+  .hbar { display: grid; grid-template-columns: 88px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; }
+  .hbar .k { color: rgba(0, 0, 0, .65); }
+  .hbar .track { height: 10px; border-radius: 0 4px 4px 0; background: #f1f2f4; overflow: hidden; }
+  .hbar .fillbar { height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); }
+  .hbar.key .fillbar { background: var(--fill); }
+  .hbar .n { text-align: right; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .hbar .n small { color: rgba(0, 0, 0, .5); font-size: 12px; }
+  html.reveal .hbars.rv .fillbar { transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.22, 1, .36, 1) .2s; }
+  html.reveal .hbars.rv.in .fillbar { transform: none; }
+  /* 순환 흐름 알약 */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; padding: 16px; border-radius: 12px; background: #f6f7f9; }
+  .flow .pill { padding: 6px 14px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); font-size: 13px; color: rgba(0, 0, 0, .85); }
+  .flow .pill.on { background: var(--fill); color: var(--on-fill); box-shadow: none; }
+  .flow .pill.dash { background: transparent; box-shadow: none; border: 1px dashed rgba(0, 0, 0, .25); color: rgba(0, 0, 0, .45); }
+  .flow .sep2 { color: rgba(0, 0, 0, .3); font-size: 13px; }
+  .flow .x { color: #e5484d; font-weight: 600; }
+  .flow .cap { flex-basis: 100%; margin-top: 4px; font-size: 12px; color: rgba(0, 0, 0, .5); }
+  /* 정보 카드 */
+  .icards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .icards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .icard { padding: 18px 20px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+  .icard .k { font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .icard .big { margin-top: 8px; font-size: 24px; font-weight: 500; letter-spacing: -.02em; color: rgba(0, 0, 0, .85); }
+  .icard h4 { margin: 8px 0 0; font-size: 14px; font-weight: 550; line-height: 1.5; color: rgba(0, 0, 0, .85); }
+  .icard p { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: rgba(0, 0, 0, .65); }
+  .icard q { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--accent-soft); font-size: 13px; line-height: 20px; color: var(--ink); quotes: "“" "”"; }
+  .icard .src { display: block; margin-top: 10px; font-size: 12px; color: rgba(0, 0, 0, .45); }
+  .finds.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finds.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .find.muted { background: #fafafa; }
+  .find.muted .pct { color: rgba(0, 0, 0, .35); }
+  .find .cnt { display: block; margin-top: 10px; font-size: 12px; color: rgba(0, 0, 0, .45); }
+  .step q { display: block; margin-top: 10px; padding-left: 10px; border-left: 2px solid rgba(0, 0, 0, .1); font-size: 13px; line-height: 20px; color: var(--ink); quotes: "“" "”"; }
+  .step.win q { border-left-color: rgba(var(--hl), .45); }
+  .chart.nobench .bench { display: none; }
+  @media (max-width: 760px) { .icards, .icards.three, .finds.three { grid-template-columns: minmax(0, 1fr); } .hbar { grid-template-columns: 72px minmax(0, 1fr) 84px; } }
+  /* 들어올 때 효과: 살짝 흐릿하게 아래에서 떠오르며 또렷해져요 */
+  html.reveal .rv { opacity: 0; transform: translateY(14px); filter: blur(6px);
+    transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1), filter .9s cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--rv-d, 0ms); will-change: opacity, transform, filter; }
+  html.reveal .rv.in { opacity: 1; transform: none; filter: none; }
+  html.reveal .toc { opacity: 0; transition: opacity 1s ease .5s; }
+  html.reveal.ready .toc { opacity: 1; }
+  /* 중요한 부분: 굵게 대신 연보라 형광펜. 화면에 들어오면 왼쪽부터 칠해져요 */
+  strong {
+    font-weight: inherit; color: inherit; padding: .04em .06em; border-radius: .25em .2em .22em .18em;
+    background-image: linear-gradient(82deg, rgba(var(--hl), .28), rgba(var(--hl), .09) 6%, rgba(var(--hl), .16) 93%, rgba(var(--hl), .32));
+    background-repeat: no-repeat; background-size: 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background-size 1s cubic-bezier(.65, 0, .35, 1);
+  }
+  strong.lit { background-size: 100% 100%; }
+  @media (prefers-reduced-motion: reduce) { strong { transition: none; background-size: 100% 100%; } }
+  figure { margin: 40px 0 0; }
+  figure .frame { border-radius: 16px; overflow: hidden; background: #fafafa; border: 1px solid var(--line); }
+  figure.tint .frame { background: var(--panel); border-color: transparent; }
+  figure.narrow .frame { background: #fff; display: flex; justify-content: center; padding: 32px 24px 0; }
+  figure.narrow .frame img { width: min(520px, 100%); }
+  figcaption { margin-top: 8px; font-size: 12px; line-height: 18px; font-style: italic; color: rgba(0, 0, 0, .5); }
+
+  /* 숫자 카드 */
+
+  /* 발견 카드 */
+  .finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+  .find { padding: 24px; border-radius: 14px; border: 1px solid var(--line); }
+  .find .pct { font-size: 24px; font-weight: 600; letter-spacing: -.03em; color: var(--accent); line-height: 1; }
+  .find h4 { margin: 10px 0 0; font-size: 14px; line-height: 23.2px; color: var(--ink); font-weight: 600; }
+  .find p { margin-top: 4px; font-size: 13px; line-height: 20px; }
+  .find q { display: block; margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--accent-soft); font-size: 13px; color: var(--ink); quotes: "“" "”"; }
+
+
+  /* 단계 목록 (AS IS → 1차 → 2차) */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .step { padding: 20px; border-radius: 14px; background: #fafafa; border: 1px solid var(--line); }
+  .step.win { background: var(--accent-soft); border-color: transparent; }
+  .step .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+  .step.win .tag { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+  .step h4 { margin: 10px 0 0; font-size: 14px; line-height: 23.2px; color: var(--ink); font-weight: 600; }
+  .step ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+  .step li + li { margin-top: 4px; }
+
+  /* 결과 표 */
+  .table-box { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 560px; }
+  th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+  thead th { white-space: nowrap; font-family: var(--ui); font-size: 12px; font-weight: 500; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: #fafafa; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); }
+  td.delta { color: var(--accent); font-weight: 600; }
+
+  blockquote { margin: 32px 0 0; padding: 24px 28px; border-radius: 14px; background: var(--panel); }
+  blockquote p { margin: 0; font-size: 14px; line-height: 22.4px; color: rgba(0, 0, 0, .65); }
+  blockquote p + p { margin-top: 8px; }
+  blockquote cite { display: block; margin-top: 12px; font-style: normal; font-size: 12px; color: var(--muted); }
+
+
+  /* 다음 프로젝트 */
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding: 24px 0; border-top: 1px solid var(--line); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .pager a { text-decoration: none; color: var(--nav); }
+  .pager a:hover { color: var(--ink); }
+  .pager .off { color: #b9bdc3; }
+  .foot { border-top: 1px solid #ececec; }
+  .foot .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: rgba(0, 0, 0, .5); }
+
+  @media (max-width: 760px) {
+    .hero h1 { font-size: 26px; line-height: 32px; }
+    .hero h1 br, section h2 br { display: none; }
+    :root { --edge: 16px; }
+    .hero { padding-top: 40px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ocards, .ocards.two, .finds, .steps { grid-template-columns: minmax(0, 1fr); }
+    .meta { grid-template-columns: minmax(0, 1fr); }
+    section.block { padding-top: 88px; }
+    .hero-img { padding: 28px 16px 0; border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-head" id="site-head">
+  <nav class="nav" aria-label="Main">
+    <div class="where">Seoul, ROK<br><span id="clock">—</span>
+      <div class="prefs"><span class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="ko">KO</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en">EN</button></span></div>
+    </div>
+    <ul>
+      <li><a href="/#work">Work</a></li>
+      <li><a href="/#journal">Journal</a></li>
+      <li><a href="mailto:jiyukimdesign@gmail.com">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="track" aria-hidden="true"><div class="bar" id="toc-bar"></div></div>
+  <ul>
+    <li><a href="#problem"><span data-lang-block="ko">문제 정의</span><span data-lang-block="en">Problem</span></a></li>
+    <li><a href="#research"><span data-lang-block="ko">리서치</span><span data-lang-block="en">Research</span></a></li>
+    <li><a href="#explore"><span data-lang-block="ko">솔루션 탐색</span><span data-lang-block="en">Exploration</span></a></li>
+    <li><a href="#iterate"><span data-lang-block="ko">솔루션 개선</span><span data-lang-block="en">Iteration</span></a></li>
+    <li><a href="#result"><span data-lang-block="ko">결과 해석</span><span data-lang-block="en">Results</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <div data-lang-block="ko">
+  <div class="wrap hero">
+    <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
+      <span class="eyebrow"><a href="/#work">Work</a> / 장소 리뷰</span>
+      <h1>장소 선택의 확신을 높이기 위한<br>현지인 기반 리뷰 신뢰 UX 설계</h1>
+      <div class="ocards two">
+        <div class="ocard"><div class="v">3.2 → 4.1</div><div class="d">방문 경험 예상도 (5점 만점)</div></div>
+        <div class="ocard"><div class="v">8 → 15명</div><div class="d">현지인 정보로 장소를 고른 사람</div></div>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>담당</dt><dd>프로덕트 디자이너<br>개인 프로젝트</dd></div>
+      <div><dt>기간</dt><dd>2025.07 – 09 (3개월)</dd></div>
+      <div><dt>기여도</dt><dd>리서치, UX 설계, UI 디자인,<br>프로토타입, 사용성 테스트 100%</dd></div>
+      <div class="wide"><dt>주도한 결정</dt><dd>점수 대신 현지인 근거로 사용자가 직접 판단하게 UX 설계</dd></div>
+    </dl>
+    <div class="hero-img"><img src="h1.webp" alt="카페 상세 리뷰 화면" width="600" height="1298"><img src="h2.webp" alt="현지인 리뷰만 걸러 본 화면" width="600" height="1298"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="problem">
+      <div class="text">
+        <span class="label">문제 정의 | 사전 설문 조사</span>
+        <h2>최근 1년 내 국내 여행객의 85%가<br>리뷰와 실제 방문 사이의 차이를 경험</h2>
+        <p>최근 1년 내 국내 여행을 2회 이상 해 본 20~50대 34명을 대상으로 온라인 설문조사를 진행한 결과, 여행자는 장소를 선택할 때 리뷰를 가장 중요한 판단 기준으로 활용했지만 실제 방문에서는 기대와 다른 경험을 반복적으로 겪고 있었습니다.</p>
+        <p>이는 리뷰를 중심으로 의사결정을 내리고 있음에도 <strong>실제 경험을 충분히 예측하지 못하는 상황</strong>이 존재함을 보여줍니다.</p>
+      </div>
+      <div class="hbars" role="img" aria-label="장소 선택 시 가장 중요하게 여기는 정보 (복수 응답): 리뷰 82%, 평점 71%, 사진 59%, SNS 47%, 지인 추천 35%">
+        <h4>장소 선택 시 가장 중요하게 여기는 정보 (복수 응답)</h4>
+        <div class="hbar key"><span class="k">리뷰</span><span class="track"><span class="fillbar" style="width:82%;display:block"></span></span><span class="n">82% <small>(28명)</small></span></div>
+        <div class="hbar"><span class="k">평점</span><span class="track"><span class="fillbar" style="width:71%;display:block"></span></span><span class="n">71% <small>(24명)</small></span></div>
+        <div class="hbar"><span class="k">사진</span><span class="track"><span class="fillbar" style="width:59%;display:block"></span></span><span class="n">59% <small>(20명)</small></span></div>
+        <div class="hbar"><span class="k">SNS</span><span class="track"><span class="fillbar" style="width:47%;display:block"></span></span><span class="n">47% <small>(16명)</small></span></div>
+        <div class="hbar"><span class="k">지인 추천</span><span class="track"><span class="fillbar" style="width:35%;display:block"></span></span><span class="n">35% <small>(12명)</small></span></div>
+      </div>
+      <div class="hbars" role="img" aria-label="리뷰와 실제 경험의 차이를 느끼나요?: 자주 있다 32%, 가끔 있다 47%, 없다 21%">
+        <h4>리뷰와 실제 경험의 차이를 느끼나요?</h4>
+        <div class="hbar key"><span class="k">자주 있다</span><span class="track"><span class="fillbar" style="width:32%;display:block"></span></span><span class="n">32% <small>(11명)</small></span></div>
+        <div class="hbar key"><span class="k">가끔 있다</span><span class="track"><span class="fillbar" style="width:47%;display:block"></span></span><span class="n">47% <small>(16명)</small></span></div>
+        <div class="hbar"><span class="k">없다</span><span class="track"><span class="fillbar" style="width:21%;display:block"></span></span><span class="n">21% <small>(7명)</small></span></div>
+      </div>
+      <div class="text">
+        <p class="sub">구글 설문조사 (2025.07)</p>
+      </div>
+    </section>
+
+    <section class="block" id="research">
+      <div class="text">
+        <span class="label">리서치 | 심층 인터뷰로 리뷰와 실제 경험의 차이 원인 파악</span>
+        <h2>광고성 후기와 작성자 신뢰 부족<br>리뷰와 실제 경험을 어긋나게 한 핵심 원인</h2>
+        <p>설문에서 확인한 문제를 더 깊이 이해하기 위해 리뷰를 보고 방문했다가 기대와 다른 경험을 한 여행자 8명과 심층 인터뷰를 진행했습니다.</p>
+        <p>인터뷰에서는 광고성 후기, 작성자 신뢰 부족, 실제 분위기 전달 부족, 최신 정보 부족이라는 <strong>네 가지 원인</strong>이 반복해서 나왔습니다.</p>
+        <p>이를 <strong>경험 차이에 얼마나 크게 영향을 주는지, 서비스가 직접 해결할 수 있는지</strong>를 기준으로 비교해, 리뷰 자체를 믿을 수 있는지를 좌우하는 광고성 후기와 작성자 신뢰 부족을 핵심 원인으로 선정했습니다.</p>
+      </div>
+      <div class="finds four">
+        <div class="find">
+          <div class="pct">01<small>광고는 막을 수 없지만 가려낼 근거 제공 가능</small></div>
+          <h4>광고성 후기</h4>
+          
+          <q>후기 읽다 보면 너무 좋은 말만 있어서 오히려 광고 같다는 생각이 들어요.</q><q>협찬인지 진짜 후기인지 구분이 안 되니까 다른 후기까지 계속 찾아보게 돼요.</q>
+        </div>
+        <div class="find">
+          <div class="pct">02<small>지역 인증으로 서비스가 직접 해결 가능</small></div>
+          <h4>작성자 신뢰 부족</h4>
+          
+          <q>이 사람이 현지인인지 관광객인지 모르니까 리뷰를 얼마나 믿어야 할지 모르겠어요.</q><q>같은 장소라도 현지인이 추천한 곳이랑 관광객이 많이 가는 곳은 다를 것 같아요.</q>
+        </div>
+        <div class="find muted">
+          <div class="pct">03<small>개인 취향 차이가 커서 후순위</small></div>
+          <h4>실제 분위기 전달 부족</h4>
+          
+          <q>후기에서는 감성 카페라고 해서 갔는데 제가 기대했던 분위기랑은 많이 달랐어요.</q><q>글이랑 사진만으로는 그 공간 느낌까지는 잘 안 전달되는 것 같아요.</q>
+        </div>
+        <div class="find muted">
+          <div class="pct">04<small>작성일 표시로 일부 확인 가능해 후순위</small></div>
+          <h4>최신 정보 부족</h4>
+          
+          <q>후기 믿고 갔는데 이미 없어졌거나 운영 방식이 바뀐 곳이 있었어요.</q><q>몇 년 전 후기가 많으면 지금도 똑같을지 확신이 안 들어요.</q>
+        </div>
+      </div>
+      <div class="text">
+        <p class="sub">심층 인터뷰 · 리뷰 기반 방문 후 기대와 다른 경험을 한 20~50대 여행자 8명 (2025.08)</p>
+      </div>
+    </section>
+
+    <section class="block" id="explore">
+      <div class="text">
+        <span class="label">솔루션 탐색 | 신뢰 정보 제공 방식 탐색</span>
+        <h2>리뷰의 신뢰성,<br>서비스가 아닌 사용자가 판단하도록</h2>
+        <p>광고성 후기는 없앨 수 없고, 리뷰만으로는 작성자가 현지인인지 알기 어렵습니다. 그래서 <strong>서비스가 신뢰도를 대신 평가하기보다 사용자가 판단할 근거를 주는 방식</strong>을 찾았습니다.</p>
+        <p>네 가지 방식을 같은 리뷰 화면에 적용해, 사용자가 직접 판단할 수 있는지를 기준으로 비교했습니다.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">신뢰도 점수형</span><div class="shots"><div class="shot"><img src="c1.webp" alt="리뷰마다 신뢰도 %" width="600" height="1298" loading="lazy"><span>리뷰마다 신뢰도 %</span></div></div></div><div class="grp" style="flex:1 1 0"><span class="tag">리뷰 내용 강조형</span><div class="shots"><div class="shot"><img src="c2.webp" alt="방문 시점·방식 태그" width="600" height="1298" loading="lazy"><span>방문 시점·방식 태그</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">현지인 인증형</span><div class="shots"><div class="shot"><img src="c3.webp" alt="작성자 옆 현지인 뱃지" width="600" height="1298" loading="lazy"><span>작성자 옆 현지인 뱃지</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">로컬 비율형</span><div class="shots"><div class="shot"><img src="c4.webp" alt="장소별 현지인 비율" width="600" height="1298" loading="lazy"><span>장소별 현지인 비율</span></div></div></div></div>
+        <figcaption>같은 리뷰 화면에 네 가지 방식 적용</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">방식</th><th scope="col">장점</th><th scope="col">단점</th></tr></thead>
+          <tbody>
+            <tr><td>신뢰도 점수형</td><td>리뷰의 신뢰 수준을 숫자로 바로 확인<br>리뷰끼리 빠르게 비교 가능</td><td>점수가 어떻게 매겨졌는지 알기 어려움<br>결국 서비스의 판단을 다시 믿어야 함</td></tr>
+            <tr><td>리뷰 내용 강조형</td><td>방문 시점이나 방식 같은 단서를 바로 확인<br>본문을 읽기 전에 판단을 도움</td><td>무엇을 신뢰 단서로 볼지 기준이 모호함<br>리뷰마다 정보가 달라 일관되게 적용하기 어려움</td></tr>
+            <tr><td>현지인 인증형</td><td>작성자가 현지인인지 바로 판단 가능<br>기존 리뷰 형식을 유지한 채 근거를 더함</td><td>장소 전체의 현지성은 알기 어려움<br>인증 리뷰가 적은 장소에선 근거가 부족함</td></tr>
+            <tr><td>로컬 비율형</td><td>장소를 찾는 사람들의 구성을 한눈에 파악<br>리뷰를 읽기 전, 장소를 고르는 단계에서 활용</td><td>개별 리뷰를 누가 썼는지는 알 수 없음<br>현지인만 강조하면 여행객 경험이 가려질 수 있음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><b>채택</b> 현지인 인증형 + 로컬 비율형 — 작성자 단위와 장소 단위로 서로를 보완</div>
+    </section>
+
+    <section class="block" id="iterate">
+      <div class="text">
+        <span class="label">솔루션 개선 | 의미에서 근거까지</span>
+        <h2>누가 썼는지, 누가 찾는지<br>한 화면에서 판단하도록</h2>
+        <p class="sub">3회 이상 언급한 VoC 모음 (같은 참여자 20명을 대상으로 단계별 UT 진행, 2025.08 – 09)</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="tag">채택안</span><h4>뱃지와 숫자만 있던 신뢰 정보</h4><ul><li>작성자 옆 현지인 인증 뱃지 추가</li><li>장소별 현지인 비율 표시</li><li>현지인 리뷰만 보기 필터 추가</li></ul><q>현지인 뱃지는 보이는데, 어떻게 현지인인지 알 수가 없어요.</q><q>누가 정한 기준인지 몰라서 그냥 넘기게 돼요.</q></div>
+        <div class="step"><span class="tag">1차 개선</span><h4>두 정보의 의미가 읽히도록</h4><ul><li>작성자 인증 지역과 기간 표시</li><li>인증 기준 팝업 추가</li><li>비율 결론 문장과 집계 기준 추가</li></ul><q>68%라는데 리뷰가 몇 개 중에 몇 개예요? 적으면 별 의미 없잖아요.</q><q>성동구 인증이면 현지인 아닌가요? 왜 여행객이에요?</q></div>
+        <div class="step win"><span class="tag">2차 개선</span><h4>숫자만이 아니라 근거와 함께 판단</h4><ul><li>비율의 근거가 되는 리뷰 수 표시</li><li>동네 평균과 비교해 높고 낮음을 판단</li><li>여행객에게도 판단 근거 표시</li></ul><q>현지인 리뷰가 몇 갠지 보이니까 눌러볼 마음이 생겨요.</q><q>부산에서 왔다니까 저랑 비슷한 입장이라 이 후기도 참고하게 돼요.</q></div>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">채택안</span><div class="shots"><div class="shot"><img src="c4.webp" alt="뱃지 + 현지인 비율" width="600" height="1298" loading="lazy"><span>뱃지 + 현지인 비율</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">1차</span><div class="shots"><div class="shot"><img src="r1.webp" alt="인증 지역·기간, 기준 팝업" width="600" height="1298" loading="lazy"><span>인증 지역·기간, 기준 팝업</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">2차</span><div class="shots"><div class="shot"><img src="r2.webp" alt="리뷰 수 · 동네 평균 41%" width="600" height="1298" loading="lazy"><span>리뷰 수 · 동네 평균 41%</span></div></div></div></div>
+        <figcaption>리뷰 화면 · 채택안 → 1차 → 2차</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="result">
+      <div class="text">
+        <span class="label">결과 해석 | 단계별 사용성 테스트</span>
+        <h2>현지인 정보가 리뷰를 읽기 전,<br>장소를 판단하는 근거로 작동했습니다</h2>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">3.2 → 4.1</div><div class="d">주요 지표 · 경험 예상</div></div>
+        <div class="ocard"><div class="v">8 → 15명</div><div class="d">주요 지표 · 현지인 정보를 판단 근거로 언급</div></div>
+        <div class="ocard"><div class="v">6 → 15명</div><div class="d">보조 지표 · 현지인 리뷰 확인</div></div>
+      </div>
+      <div class="text">
+        <p>참여자들은 로컬 비율과 현지인 리뷰를 보고 <strong>방문 경험을 예상할 수 있었다</strong>고 응답했습니다.</p>
+        <p>20명 중 15명이 장소를 고른 이유로 <strong>현지인 정보를 직접 언급</strong>했고, 이 중 다수가 <strong>동네 평균과의 비교</strong>를 근거로 들었습니다. 현지인 리뷰를 직접 열어보는 행동으로도 이어졌습니다.</p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">지표</th><th scope="col">채택안</th><th scope="col">1차</th><th scope="col">2차</th><th scope="col">변화</th></tr></thead>
+          <tbody>
+            <tr><td>경험 예상 (5점 만점 평균)</td><td>3.2</td><td>3.7</td><td>4.1</td><td class="delta">+0.9점</td></tr>
+            <tr><td>현지인 정보를 판단 근거로 언급</td><td>8명</td><td>13명</td><td>15명</td><td class="delta">+7명</td></tr>
+            <tr><td>현지인 리뷰 직접 확인</td><td>6명</td><td>10명</td><td>15명</td><td class="delta">+9명</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">같은 참여자 20명을 대상으로 단계별 UT 진행, 단계마다 다른 장소로 동일한 미션 수행 (2025.08 – 09)</p>
+      <blockquote>
+        <p>“평점이 비슷하면 현지인 비율이 높은 곳을 고를 것 같아요.”</p>
+        <p>“현지인 리뷰가 87개나 있어서, 광고 말고 진짜 동네 사람들이 가는 곳 같았어요.”</p>
+        <cite>2차 사용성 테스트 참여자</cite>
+      </blockquote>
+      <div class="note">
+        <span class="nl">불안 지표 · 정성 신호 7 / 20(명)</span>
+        <p>현지인 정보는 장소의 현지성을 판단하는 근거로 작동했지만, <strong>개인 취향과 구체적인 분위기에 대한 불안</strong>은 남았습니다. 리서치에서 후순위로 둔 <strong>‘분위기 전달 부족’이 다음 과제</strong>로 남았습니다.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="프로젝트 이동">
+      <a href="/#work">← All projects</a>
+      <a href="/case/actively/">Next · Actively →</a>
+    </nav>
+  </div>
+  </div>
+
+  <div data-lang-block="en">
+  <div class="wrap hero">
+    <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
+      <span class="eyebrow"><a href="/#work">Work</a> / Local reviews</span>
+      <h1>Designing locals-first review trust<br>so travelers can choose with confidence</h1>
+      <div class="ocards two">
+        <div class="ocard"><div class="v">3.2 → 4.1</div><div class="d">Expected visit experience (out of 5)</div></div>
+        <div class="ocard"><div class="v">8 → 15</div><div class="d">People who chose a place by local info</div></div>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Product Designer<br>Personal project</dd></div>
+      <div><dt>Timeline</dt><dd>Jul – Sep 2025 (3 months)</dd></div>
+      <div><dt>Contribution</dt><dd>Research, UX, UI, prototyping,<br>usability testing 100%</dd></div>
+      <div class="wide"><dt>Key decision</dt><dd>Instead of a score, let people judge for themselves with local evidence</dd></div>
+    </dl>
+    <div class="hero-img"><img src="h1.webp" alt="Café review screen" width="600" height="1298"><img src="h2.webp" alt="Filtered to local reviews" width="600" height="1298"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="problem-en">
+      <div class="text">
+        <span class="label">Problem | Pre-survey</span>
+        <h2>85% of domestic travelers in the past year<br>felt a gap between reviews and the actual visit</h2>
+        <p>An online survey of 34 people in their 20s–50s who had traveled domestically at least twice in the past year showed that travelers rely on reviews more than anything when choosing a place, yet keep having experiences that differ from what they expected.</p>
+        <p>This shows that even though decisions are made around reviews, <strong>people still can’t predict the actual experience well enough</strong>.</p>
+      </div>
+      <div class="hbars" role="img" aria-label="Most important info when choosing a place (multiple answers): Reviews 82%, Ratings 71%, Photos 59%, SNS 47%, Friends 35%">
+        <h4>Most important info when choosing a place (multiple answers)</h4>
+        <div class="hbar key"><span class="k">Reviews</span><span class="track"><span class="fillbar" style="width:82%;display:block"></span></span><span class="n">82% <small>(28)</small></span></div>
+        <div class="hbar"><span class="k">Ratings</span><span class="track"><span class="fillbar" style="width:71%;display:block"></span></span><span class="n">71% <small>(24)</small></span></div>
+        <div class="hbar"><span class="k">Photos</span><span class="track"><span class="fillbar" style="width:59%;display:block"></span></span><span class="n">59% <small>(20)</small></span></div>
+        <div class="hbar"><span class="k">SNS</span><span class="track"><span class="fillbar" style="width:47%;display:block"></span></span><span class="n">47% <small>(16)</small></span></div>
+        <div class="hbar"><span class="k">Friends</span><span class="track"><span class="fillbar" style="width:35%;display:block"></span></span><span class="n">35% <small>(12)</small></span></div>
+      </div>
+      <div class="hbars" role="img" aria-label="Do you feel a gap between reviews and the real experience?: Often 32%, Sometimes 47%, Never 21%">
+        <h4>Do you feel a gap between reviews and the real experience?</h4>
+        <div class="hbar key"><span class="k">Often</span><span class="track"><span class="fillbar" style="width:32%;display:block"></span></span><span class="n">32% <small>(11)</small></span></div>
+        <div class="hbar key"><span class="k">Sometimes</span><span class="track"><span class="fillbar" style="width:47%;display:block"></span></span><span class="n">47% <small>(16)</small></span></div>
+        <div class="hbar"><span class="k">Never</span><span class="track"><span class="fillbar" style="width:21%;display:block"></span></span><span class="n">21% <small>(7)</small></span></div>
+      </div>
+      <div class="text">
+        <p class="sub">Google Forms survey (Jul 2025)</p>
+      </div>
+    </section>
+
+    <section class="block" id="research-en">
+      <div class="text">
+        <span class="label">Research | In-depth interviews on why reviews and visits differ</span>
+        <h2>Sponsored reviews and unknown authors:<br>the core causes behind the gap</h2>
+        <p>To understand the survey results more deeply, I interviewed 8 travelers who had visited a place based on reviews and found it different from what they expected.</p>
+        <p>Four causes came up again and again: <strong>sponsored reviews, distrust of the author, failing to convey the real atmosphere, and outdated information</strong>.</p>
+        <p>Comparing them by <strong>how much each affects the gap and whether the service can solve it directly</strong>, I chose sponsored reviews and distrust of the author, the two that decide whether a review can be trusted at all, as the core causes.</p>
+      </div>
+      <div class="finds four">
+        <div class="find">
+          <div class="pct">01<small>Can’t block ads, but can give evidence to filter them</small></div>
+          <h4>Sponsored reviews</h4>
+          
+          <q>Reviews are all so positive that they start to feel like ads.</q><q>I can’t tell sponsored from real, so I keep digging through other reviews.</q>
+        </div>
+        <div class="find">
+          <div class="pct">02<small>The service can solve it with local verification</small></div>
+          <h4>Distrust of the author</h4>
+          
+          <q>I don’t know if this person is a local or a tourist, so I don’t know how much to trust it.</q><q>A place locals recommend and a place tourists flock to must be different.</q>
+        </div>
+        <div class="find muted">
+          <div class="pct">03<small>Lower priority: depends heavily on taste</small></div>
+          <h4>Real atmosphere doesn’t come through</h4>
+          
+          <q>Reviews called it a cozy café, but the vibe was very different from what I expected.</q><q>Text and photos alone don’t really convey how the space feels.</q>
+        </div>
+        <div class="find muted">
+          <div class="pct">04<small>Lower priority: dates partly show it</small></div>
+          <h4>Outdated information</h4>
+          
+          <q>I trusted a review and went, but the place was gone or had changed how it runs.</q><q>If most reviews are years old, I’m not sure it’s still the same.</q>
+        </div>
+      </div>
+      <div class="text">
+        <p class="sub">In-depth interviews · 8 travelers in their 20s–50s whose review-based visit didn’t match expectations (Aug 2025)</p>
+      </div>
+    </section>
+
+    <section class="block" id="explore-en">
+      <div class="text">
+        <span class="label">Exploration | Ways to show trust signals</span>
+        <h2>Review trust:<br>let people judge, not the service</h2>
+        <p>Sponsored reviews can’t be removed, and a review alone doesn’t tell you whether the author is a local. So instead of the service scoring trust on people’s behalf, I looked for <strong>ways to give people evidence to judge for themselves</strong>.</p>
+        <p>I applied four approaches to the same review screen and compared them by whether people could judge for themselves.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">Trust score</span><div class="shots"><div class="shot"><img src="c1.webp" alt="A trust % on each review" width="600" height="1298" loading="lazy"><span>A trust % on each review</span></div></div></div><div class="grp" style="flex:1 1 0"><span class="tag">Content cues</span><div class="shots"><div class="shot"><img src="c2.webp" alt="Visit timing & method tags" width="600" height="1298" loading="lazy"><span>Visit timing & method tags</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">Verified local</span><div class="shots"><div class="shot"><img src="c3.webp" alt="Local badge by the author" width="600" height="1298" loading="lazy"><span>Local badge by the author</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">Local ratio</span><div class="shots"><div class="shot"><img src="c4.webp" alt="Local ratio per place" width="600" height="1298" loading="lazy"><span>Local ratio per place</span></div></div></div></div>
+        <figcaption>Four approaches on the same review screen</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Approach</th><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+          <tbody>
+            <tr><td>Trust score</td><td>See trust as a number right away<br>Compare reviews quickly</td><td>Hard to know how the score is made<br>You end up trusting the service’s judgment</td></tr>
+            <tr><td>Content cues</td><td>See cues like when and how they visited<br>Helps judge before reading</td><td>Unclear what counts as a trust cue<br>Hard to apply consistently</td></tr>
+            <tr><td>Verified local</td><td>Tell right away if the author is local<br>Adds evidence to the familiar review format</td><td>Doesn’t show how local the whole place is<br>Weak where few reviews are verified</td></tr>
+            <tr><td>Local ratio</td><td>See who visits a place at a glance<br>Useful when choosing, before reading</td><td>Doesn’t show who wrote each review<br>Stressing locals can hide traveler views</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><b>Chosen</b> Verified local + local ratio — they complement each other at the author level and the place level</div>
+    </section>
+
+    <section class="block" id="iterate-en">
+      <div class="text">
+        <span class="label">Iteration | From meaning to evidence</span>
+        <h2>Who wrote it, who goes there:<br>judge both on one screen</h2>
+        <p class="sub">Feedback mentioned 3+ times (staged usability tests with the same 20 participants, Aug – Sep 2025)</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="tag">Chosen concept</span><h4>Trust info with only a badge and a number</h4><ul><li>Local badge next to the author</li><li>Local ratio per place</li><li>Filter for local reviews only</li></ul><q>I see the local badge, but I can’t tell how they’re local.</q><q>I don’t know who set the criteria, so I just skip it.</q></div>
+        <div class="step"><span class="tag">Round 1</span><h4>Make both signals readable</h4><ul><li>Show the author’s verified area and duration</li><li>Pop-up explaining verification</li><li>A one-line takeaway and how the ratio is counted</li></ul><q>It says 68%, but out of how many reviews? If there are few, it doesn’t mean much.</q><q>Isn’t someone verified in Seongdong-gu a local? Why a traveler?</q></div>
+        <div class="step win"><span class="tag">Round 2</span><h4>Judge with evidence, not just a number</h4><ul><li>Show the review counts behind the ratio</li><li>Compare with the neighborhood average</li><li>Give travelers context too</li></ul><q>Seeing how many local reviews there are makes me want to tap in.</q><q>They came from Busan like me, so I take this review into account too.</q></div>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">Chosen</span><div class="shots"><div class="shot"><img src="c4.webp" alt="Badge + local ratio" width="600" height="1298" loading="lazy"><span>Badge + local ratio</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">Round 1</span><div class="shots"><div class="shot"><img src="r1.webp" alt="Verified area & duration, criteria pop-up" width="600" height="1298" loading="lazy"><span>Verified area & duration, criteria pop-up</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">Round 2</span><div class="shots"><div class="shot"><img src="r2.webp" alt="Review counts · area avg. 41%" width="600" height="1298" loading="lazy"><span>Review counts · area avg. 41%</span></div></div></div></div>
+        <figcaption>Review screen · chosen → round 1 → round 2</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="result-en">
+      <div class="text">
+        <span class="label">Results | Staged usability tests</span>
+        <h2>Local signals worked as evidence<br>for choosing a place, before reading a review</h2>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">3.2 → 4.1</div><div class="d">Key metric · expected experience</div></div>
+        <div class="ocard"><div class="v">8 → 15</div><div class="d">Key metric · cited local info as the reason</div></div>
+        <div class="ocard"><div class="v">6 → 15</div><div class="d">Supporting · opened local reviews</div></div>
+      </div>
+      <div class="text">
+        <p>Seeing the local ratio and local reviews, participants said <strong>they could predict what the visit would be like</strong>.</p>
+        <p>15 of 20 <strong>named local info as their reason</strong> for choosing a place, and many pointed to <strong>the comparison with the neighborhood average</strong>. It also led people to open local reviews themselves.</p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Chosen</th><th scope="col">Round 1</th><th scope="col">Round 2</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+            <tr><td>Expected experience (avg. of 5)</td><td>3.2</td><td>3.7</td><td>4.1</td><td class="delta">+0.9</td></tr>
+            <tr><td>Cited local info as the reason</td><td>8</td><td>13</td><td>15</td><td class="delta">+7</td></tr>
+            <tr><td>Opened local reviews</td><td>6</td><td>10</td><td>15</td><td class="delta">+9</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">Staged usability tests with the same 20 participants, same mission with a different place each round (Aug – Sep 2025)</p>
+      <blockquote>
+        <p>“If ratings are similar, I’d pick the place with more locals.”</p>
+        <p>“There were 87 local reviews, so it felt like a place real neighbors go, not an ad.”</p>
+        <cite>Round 2 participants</cite>
+      </blockquote>
+      <div class="note">
+        <span class="nl">Anxiety signal · qualitative 7 / 20</span>
+        <p>Local info worked as evidence of how local a place is, but <strong>uncertainty about personal taste and the specific atmosphere</strong> remained. <strong>“Atmosphere doesn’t come through,”</strong> which research had ranked lower, <strong>is the next problem to solve</strong>.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Project navigation">
+      <a href="/#work">← All projects</a>
+      <a href="/case/actively/">Next · Actively →</a>
+    </nav>
+  </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>© <span id="year">2026</span> Jiyu Kim</span><a href="/" style="text-decoration:none">jiyukim.com</a></div>
+</footer>
+
+<script>
+  (function () {
+    var head = document.getElementById('site-head');
+    function onScroll() { head.classList.toggle('scrolled', window.scrollY > 40); }
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    var el = document.getElementById('clock');
+    function tick() { el.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }); }
+    tick(); setInterval(tick, 15000);
+    document.getElementById('year').textContent = new Date().getFullYear();
+    // 메뉴 글자 폭을 재서 본문 오른쪽 끝을 메뉴 시작선에 맞춰요
+    function menuW() { var u = document.querySelector('.nav ul'); document.documentElement.style.setProperty('--menu-w', u.getBoundingClientRect().width + 'px'); }
+    menuW(); if (document.fonts) document.fonts.ready.then(menuW);
+    // 들어올 때 효과: 히어로 → 섹션 요소들을 차례로
+    var docEl = document.documentElement;
+    if (docEl.classList.contains('reveal') && 'IntersectionObserver' in window) {
+      var sel = '.hero .home, .hero .eyebrow, .hero h1, .hero .lead, .hero .ocards, .meta, .hero-img, .label, section h2, section h3, section .text > p, section > p, figure, .ocards .ocard, .finds .find, .steps .step, .table-box, blockquote, .note, .callout, .pager';
+      var items = [].slice.call(document.querySelectorAll(sel));
+      items.forEach(function (el) { el.classList.add('rv'); });
+      var rio = new IntersectionObserver(function (es) {
+        var hits = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        hits.sort(function (a, b) { return items.indexOf(a) - items.indexOf(b); });
+        hits.forEach(function (el, i) { el.style.setProperty('--rv-d', Math.min(i, 6) * 80 + 'ms'); el.classList.add('in'); rio.unobserve(el); });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      requestAnimationFrame(function () { items.forEach(function (el) { rio.observe(el); }); docEl.classList.add('ready'); });
+    } else docEl.classList.add('ready');
+
+    // 형광펜: 문장이 화면 중간쯤 들어오면 칠해요
+    var marks = document.querySelectorAll('main strong');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -25% 0px' });
+      marks.forEach(function (m) { io.observe(m); });
+    } else marks.forEach(function (m) { m.classList.add('lit'); });
+    // 목차: 지금 읽는 섹션을 진하게, 막대를 그 옆으로
+    var links = [].slice.call(document.querySelectorAll('.toc a')), bar = document.getElementById('toc-bar');
+    var root = document.documentElement, secs = [];
+    // 언어마다 섹션 id가 달라요 (영어는 -en). 목차는 지금 언어의 섹션으로 이동해요
+    function mapSecs() { var suf = root.getAttribute('data-lang') === 'en' ? '-en' : ''; secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1) + suf); }); }
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { var t = secs[i]; if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); } }); });
+    function applyLang(l) {
+      root.lang = l; root.setAttribute('data-lang', l);
+      try { sessionStorage.setItem('site-lang', l); } catch (e) {}
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === l)); });
+      mapSecs(); if (typeof spy === 'function') spy();
+    }
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { applyLang(b.getAttribute('data-set-lang')); }); });
+    applyLang(root.getAttribute('data-lang') || 'ko');
+    function spy() {
+      var y = window.innerHeight * 0.35, cur = 0;
+      secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top - y <= 0) cur = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+      var a = links[cur]; bar.style.transform = 'translateY(' + (a.offsetTop + a.offsetHeight / 2 - 6) + 'px)';
+    }
+    spy(); window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy);
+  })();
+</script>
+</body>
+</html>

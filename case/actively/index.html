@@ -23,7 +23,7 @@
   @font-face { font-family: "Inter"; src: url("/fonts/Inter-Variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
     --bg: #ffffff; --ink: #1e1e1e; --body: #515f6b; --muted: #8a9099; --nav: rgba(0, 0, 0, .55);
-    --line: #e8eaed; --panel: #f4f2fb; --accent: #7b3ff2; --accent-soft: #f1ebfe;
+    --line: #e8eaed; --panel: #f4f2fb; --accent: #7b3ff2; --accent-soft: #f1ebfe; --fill: #7b3aed; --fill-h: #6a2ee0; --on-fill: #fff; --bar: #e6dcfb; --bar-h: #d3c2f7; --hero-bg: #7b3aed; --hl: 123, 58, 237;
     --sans: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --ui: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
     --edge: 32px; --max: 1024px; --text: 720px;
@@ -92,8 +92,8 @@
   /* 가장 작은 글씨는 목차·상단 메뉴와 같은 12px */
   .meta dt { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .meta dd { margin: 6px 0 0; font-size: 13px; line-height: 18.85px; color: rgba(0, 0, 0, .65); }
-  .hero-img { margin-top: 48px; border-radius: 16px; overflow: hidden; background: #7b3aed; display: flex; justify-content: center; align-items: flex-start; gap: 6%; padding: 48px 24px; }
-  .hero-img img { width: 34%; max-width: 240px; border-radius: 22px; box-shadow: 0 24px 48px rgba(32, 0, 90, .35); }
+  .hero-img { margin-top: 48px; border-radius: 16px; overflow: hidden; background: var(--hero-bg); display: flex; justify-content: center; align-items: flex-start; gap: 6%; padding: 48px 24px; }
+  .hero-img img { width: 34%; max-width: 240px; border-radius: 22px; box-shadow: 0 24px 48px rgba(0, 0, 0, .25); }
   .hero-img img + img { margin-top: 40px; }
 
   /* 목차 */
@@ -129,13 +129,13 @@
   .shots-fig .grp { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #f6f7f9; }
   .shots-fig .grp.win { background: var(--accent-soft); }
   .shots-fig .grp .tag { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
-  .shots-fig .grp.win .tag { background: var(--accent); box-shadow: none; color: #fff; }
+  .shots-fig .grp.win .tag { background: var(--fill); box-shadow: none; color: var(--on-fill); }
   .shots-fig .shots { display: flex; gap: 10px; justify-content: center; }
   .shots-fig .shot { flex: 1; min-width: 0; max-width: 168px; display: flex; flex-direction: column; gap: 8px; }
   .shots-fig .shot img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px rgba(0, 0, 0, .08); }
   .shots-fig .shot span { font-size: 12px; line-height: 1.45; color: rgba(0, 0, 0, .6); }
   .shots-fig .arrow { flex: none; align-self: center; font-size: 14px; color: rgba(0, 0, 0, .3); }
-  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--fill); color: var(--on-fill); font-size: 14px; }
   .callout b { font-weight: 600; margin-right: 8px; }
   @media (max-width: 760px) { .shots-fig .screens { flex-wrap: wrap; } .shots-fig .grp { flex-basis: 100% !important; } .shots-fig .arrow { display: none; } }
   /* Challenge 그래프 (HTML로 그린 막대) */
@@ -145,10 +145,10 @@
   .chart .bench { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(0, 0, 0, .28); z-index: 2; pointer-events: none; }
   .chart .bench span { position: absolute; right: 0; bottom: 4px; padding-left: 8px; background: #fff; font-family: var(--ui); font-size: 12px; letter-spacing: .02em; color: rgba(0, 0, 0, .5); }
   .chart .col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; }
-  .chart .bar { position: relative; width: min(56px, 70%); border-radius: 4px 4px 0 0; background: #e6dcfb; transition: background-color .15s ease; }
-  .chart .col.key .bar { background: var(--accent); }
-  .chart .col:hover .bar, .chart .col:focus-visible .bar { background: #d3c2f7; }
-  .chart .col.key:hover .bar, .chart .col.key:focus-visible .bar { background: #6a2ee0; }
+  .chart .bar { position: relative; width: min(56px, 70%); border-radius: 4px 4px 0 0; background: var(--bar); transition: background-color .15s ease; }
+  .chart .col.key .bar { background: var(--fill); }
+  .chart .col:hover .bar, .chart .col:focus-visible .bar { background: var(--bar-h); }
+  .chart .col.key:hover .bar, .chart .col.key:focus-visible .bar { background: var(--fill-h); }
   .chart .val { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 1.25; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
   .chart .val small { font-size: 12px; font-weight: 450; color: rgba(0, 0, 0, .5); }
   .chart .sep { align-self: stretch; width: 1px; flex: none; background: rgba(0, 0, 0, .1); }
@@ -173,7 +173,7 @@
   /* 중요한 부분: 굵게 대신 연보라 형광펜. 화면에 들어오면 왼쪽부터 칠해져요 */
   strong {
     font-weight: inherit; color: inherit; padding: .04em .06em; border-radius: .25em .2em .22em .18em;
-    background-image: linear-gradient(82deg, rgba(123, 58, 237, .28), rgba(123, 58, 237, .09) 6%, rgba(123, 58, 237, .16) 93%, rgba(123, 58, 237, .32));
+    background-image: linear-gradient(82deg, rgba(var(--hl), .28), rgba(var(--hl), .09) 6%, rgba(var(--hl), .16) 93%, rgba(var(--hl), .32));
     background-repeat: no-repeat; background-size: 0% 100%;
     -webkit-box-decoration-break: clone; box-decoration-break: clone;
     transition: background-size 1s cubic-bezier(.65, 0, .35, 1);
@@ -203,7 +203,7 @@
   .step { padding: 20px; border-radius: 14px; background: #fafafa; border: 1px solid var(--line); }
   .step.win { background: var(--accent-soft); border-color: transparent; }
   .step .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
-  .step.win .tag { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step.win .tag { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
   .step h4 { margin: 10px 0 0; font-size: 14px; line-height: 23.2px; color: var(--ink); font-weight: 600; }
   .step ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
   .step li + li { margin-top: 4px; }
@@ -232,6 +232,8 @@
   .foot .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: rgba(0, 0, 0, .5); }
 
   @media (max-width: 760px) {
+    .hero h1 { font-size: 26px; line-height: 32px; }
+    .hero h1 br, section h2 br { display: none; }
     :root { --edge: 16px; }
     .hero { padding-top: 40px; }
     .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -437,7 +439,7 @@
 
     <nav class="pager" aria-label="프로젝트 이동">
       <a href="/#work">← All projects</a>
-      <span class="off">Next · FLECT (Coming soon)</span>
+      <a href="/case/flect/">Next · FLECT →</a>
     </nav>
   </div>
   </div>
@@ -610,7 +612,7 @@
 
     <nav class="pager" aria-label="Project navigation">
       <a href="/#work">← All projects</a>
-      <span class="off">Next · FLECT (Coming soon)</span>
+      <a href="/case/flect/">Next · FLECT →</a>
     </nav>
   </div>
   </div>
