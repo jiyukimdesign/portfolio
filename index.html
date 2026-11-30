@@ -222,6 +222,12 @@
     color: rgba(255, 255, 255, .55); font-size: 13px; text-align: center; padding: 12px;
     transition: transform .4s ease;
   }
+  /* 준비 중인 작업: 화면 대신 뿌옇게 흐린 폰 실루엣만 보여줘요 */
+  .case-media.veiled .phone { padding: 0; color: transparent; box-shadow: none; filter: blur(16px) saturate(1.1); opacity: .85;
+    background: linear-gradient(165deg, #e9e3ff 0%, #c9d6ff 45%, #b9c6e6 100%); }
+  .case-media.veiled .phone.b { background: linear-gradient(165deg, #ffe7dc 0%, #ffd2c4 45%, #e6c9c0 100%); }
+  #case-gratitude .case-media.veiled .phone.a { background: linear-gradient(165deg, #fff3d6 0%, #ffe1a8 45%, #e8d3a6 100%); }
+  #case-gratitude .case-media.veiled .phone.b { background: linear-gradient(165deg, #e3f5e6 0%, #bfe6c8 45%, #b5d3bd 100%); }
   .phone:has(img) { width: 180px; padding: 0; overflow: hidden; background: #111; }
   .phone img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: inherit; }
   .phone.b { transform: translateY(24px); }
@@ -393,7 +399,7 @@
           <p data-ko="추후 추가 예정" data-en="Coming soon">추후 추가 예정</p>
           <span class="tags"><span class="tag">AI</span><span class="tag">Claude Code</span></span>
         </div>
-        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+        <div class="case-media veiled" aria-hidden="true"><span class="phone a"></span><span class="phone b"></span></div>
       </div>
 
       <div class="case" id="case-gratitude" data-cta="View case study" data-cta-kind="lock" data-private="gratitude" role="button" tabindex="0" aria-expanded="false" aria-controls="unlock-gratitude">
@@ -412,7 +418,7 @@
             <span class="unlock-msg" id="pw-gratitude-msg" role="status" aria-live="polite"></span>
           </form>
         </div>
-        <div class="case-media" aria-hidden="true"><span class="phone a">이미지</span><span class="phone b">이미지</span></div>
+        <div class="case-media veiled" aria-hidden="true"><span class="phone a"></span><span class="phone b"></span></div>
       </div>
 
     </div>
