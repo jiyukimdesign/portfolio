@@ -35,7 +35,9 @@
   .nav { display: flex; justify-content: space-between; align-items: flex-start; max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
     font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--nav); }
   /* 넓은 화면에선 메뉴 양 끝을 왼쪽 목차 선과 그 대칭 위치에 맞춰요 (본문 720 + 양쪽 200) */
-  @media (min-width: 1180px) { .nav { max-width: calc(var(--text) + 400px); padding-left: 0; padding-right: 0; } }
+  @media (min-width: 1180px) {
+    .nav { max-width: calc(var(--text) + 400px); padding-left: 0; padding-right: 0; }
+  }
   .nav ul { list-style: none; margin: 0; padding: 0; }
   .nav a { text-decoration: none; color: var(--nav); }
   .nav a:hover { color: rgba(0, 0, 0, .85); }
@@ -44,6 +46,8 @@
   /* 본문 틀 */
   /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
   .wrap { max-width: calc(var(--text) + var(--edge) * 2); margin: 0 auto; padding: 0 var(--edge); }
+  /* 넓은 화면: 본문은 목차 칸(200px) 오른쪽부터 메뉴 오른쪽 끝까지. 글은 720px, 이미지·카드는 끝까지 */
+  @media (min-width: 1180px) { .wrap { max-width: calc(var(--text) + 400px); padding-left: 200px; padding-right: 0; } }
   .text { max-width: var(--text); }
   .eyebrow { font-family: var(--ui); font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { text-decoration: none; }
@@ -71,9 +75,10 @@
   .toc .track { position: relative; width: 1.5px; flex: none; border-radius: 1px; background: rgba(0, 0, 0, .08); }
   .toc .bar { position: absolute; left: 0; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: rgba(0, 0, 0, .8); transition: transform .26s cubic-bezier(.33, 1, .68, 1); }
   .toc ul { list-style: none; margin: 0; padding: 0; }
-  .toc a { display: block; padding: 3px 0; font-size: 12px; line-height: 18px; text-decoration: none; color: rgba(0, 0, 0, .4); transition: color .2s ease; }
+  /* 목차 글씨는 상단 메뉴와 같게: Geist Mono 12px 대문자 */
+  .toc a { display: block; padding: 3px 0; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: rgba(0, 0, 0, .4); transition: color .2s ease; }
   .toc a:hover { color: rgba(0, 0, 0, .7); }
-  .toc a.on { color: rgba(0, 0, 0, .8); font-weight: 550; }
+  .toc a.on { color: rgba(0, 0, 0, .85); }
   @media (min-width: 1180px) { .toc { display: flex; } }
 
   /* 섹션 */
