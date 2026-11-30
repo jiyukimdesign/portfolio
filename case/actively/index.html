@@ -107,11 +107,22 @@
 
   /* 섹션 */
   section.block { padding-top: 120px; scroll-margin-top: 72px; }
-  .label { display: block; font-family: var(--ui); font-size: 13px; font-weight: 550; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .label { display: flex; align-items: center; gap: 12px; font-family: var(--ui); font-size: 13px; font-weight: 550; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  /* 소제목 옆 가는 줄 (andreavollendorf.com과 같은 방식) */
+  .label::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .08); }
   h2 { margin: 8px 0 0; font-size: 24px; line-height: 33.6px; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
   h3 { margin: 48px 0 0; font-size: 16px; line-height: 24px; font-weight: 550; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
   p { margin: 16px 0 0; }
-  strong { color: rgba(0, 0, 0, .85); font-weight: 550; }
+  /* 중요한 부분: 굵게 대신 연보라 형광펜. 화면에 들어오면 왼쪽부터 칠해져요 */
+  strong {
+    font-weight: inherit; color: inherit; padding: .04em .06em; border-radius: .25em .2em .22em .18em;
+    background-image: linear-gradient(82deg, rgba(123, 58, 237, .28), rgba(123, 58, 237, .09) 6%, rgba(123, 58, 237, .16) 93%, rgba(123, 58, 237, .32));
+    background-repeat: no-repeat; background-size: 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background-size 1s cubic-bezier(.65, 0, .35, 1);
+  }
+  strong.lit { background-size: 100% 100%; }
+  @media (prefers-reduced-motion: reduce) { strong { transition: none; background-size: 100% 100%; } }
   figure { margin: 40px 0 0; }
   figure .frame { border-radius: 16px; overflow: hidden; background: #fafafa; border: 1px solid var(--line); }
   figure.tint .frame { background: var(--panel); border-color: transparent; }
@@ -535,6 +546,12 @@
     // 메뉴 글자 폭을 재서 본문 오른쪽 끝을 메뉴 시작선에 맞춰요
     function menuW() { var u = document.querySelector('.nav ul'); document.documentElement.style.setProperty('--menu-w', u.getBoundingClientRect().width + 'px'); }
     menuW(); if (document.fonts) document.fonts.ready.then(menuW);
+    // 형광펜: 문장이 화면 중간쯤 들어오면 칠해요
+    var marks = document.querySelectorAll('main strong');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -25% 0px' });
+      marks.forEach(function (m) { io.observe(m); });
+    } else marks.forEach(function (m) { m.classList.add('lit'); });
     // 목차: 지금 읽는 섹션을 진하게, 막대를 그 옆으로
     var links = [].slice.call(document.querySelectorAll('.toc a')), bar = document.getElementById('toc-bar');
     var root = document.documentElement, secs = [];
