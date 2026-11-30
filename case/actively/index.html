@@ -60,7 +60,8 @@
   /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
   .wrap { max-width: calc(var(--text) + var(--edge) * 2); margin: 0 auto; padding: 0 var(--edge); }
   /* 넓은 화면: 본문은 목차 칸(200px) 오른쪽부터 메뉴 오른쪽 끝까지. 글은 720px, 이미지·카드는 끝까지 */
-  @media (min-width: 1180px) { .wrap { max-width: calc(var(--text) + 400px); padding-left: 200px; padding-right: 0; } }
+  /* 오른쪽 끝은 상단 메뉴(WORK·JOURNAL·CONTACT) 글자 시작선까지 */
+  @media (min-width: 1180px) { .wrap { max-width: calc(var(--text) + 400px); padding-left: 200px; padding-right: var(--menu-w, 54px); } }
   .text { max-width: var(--text); }
   .eyebrow { font-family: var(--ui); font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { text-decoration: none; }
@@ -519,6 +520,9 @@
     function tick() { el.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }); }
     tick(); setInterval(tick, 15000);
     document.getElementById('year').textContent = new Date().getFullYear();
+    // 메뉴 글자 폭을 재서 본문 오른쪽 끝을 메뉴 시작선에 맞춰요
+    function menuW() { var u = document.querySelector('.nav ul'); document.documentElement.style.setProperty('--menu-w', u.getBoundingClientRect().width + 'px'); }
+    menuW(); if (document.fonts) document.fonts.ready.then(menuW);
     // 목차: 지금 읽는 섹션을 진하게, 막대를 그 옆으로
     var links = [].slice.call(document.querySelectorAll('.toc a')), bar = document.getElementById('toc-bar');
     var root = document.documentElement, secs = [];
