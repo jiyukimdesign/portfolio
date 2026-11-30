@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actively · Jiyu Kim</title>
+<script>
+  // 메인 페이지에서 고른 언어를 이어받아요 (같은 탭에서만, 기본: 한국어)
+  (function () { var l = 'ko'; try { l = sessionStorage.getItem('site-lang') || 'ko'; } catch (e) {} if (l !== 'en') l = 'ko'; document.documentElement.lang = l; document.documentElement.setAttribute('data-lang', l); })();
+</script>
 <meta name="description" content="탐험 완주율 45% → 80%, Actively 시작과 종료 플로우 재설계">
 <meta property="og:title" content="Actively · Jiyu Kim">
 <meta property="og:description" content="탐험 완주율 45% → 80%, 시작과 종료 플로우 재설계">
@@ -41,7 +45,16 @@
   .nav ul { list-style: none; margin: 0; padding: 0; }
   .nav a { text-decoration: none; color: var(--nav); }
   .nav a:hover { color: rgba(0, 0, 0, .85); }
-  .where { font-variant-numeric: tabular-nums; }
+  .where { position: relative; font-variant-numeric: tabular-nums; }
+  /* KO / EN (메인과 같은 모양) */
+  .prefs { position: absolute; left: 0; top: 100%; white-space: nowrap; }
+  .seg { display: flex; align-items: center; gap: 6px; height: 16px; color: rgba(0, 0, 0, .32); }
+  .seg button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(0, 0, 0, .32); transition: color .15s ease; }
+  .seg button::after { content: ""; position: absolute; inset: -8px -4px; }
+  .seg button:hover { color: var(--nav); }
+  .seg button[aria-pressed="true"] { color: #111; }
+  .seg button:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
+  html[data-lang="ko"] [data-lang-block="en"], html[data-lang="en"] [data-lang-block="ko"] { display: none; }
 
   /* 본문 틀 */
   /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
@@ -157,7 +170,9 @@
 <body>
 <header class="site-head" id="site-head">
   <nav class="nav" aria-label="Main">
-    <div class="where">Seoul, ROK<br><span id="clock">—</span></div>
+    <div class="where">Seoul, ROK<br><span id="clock">—</span>
+      <div class="prefs"><span class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="ko">KO</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en">EN</button></span></div>
+    </div>
     <ul>
       <li><a href="/#work">Work</a></li>
       <li><a href="/#journal">Journal</a></li>
@@ -179,6 +194,7 @@
 </nav>
 
 <main>
+  <div data-lang-block="ko">
   <!-- 히어로 -->
   <div class="wrap hero">
     <div class="text">
@@ -337,6 +353,157 @@
       <span class="off">Next · FLECT (Coming soon)</span>
     </nav>
   </div>
+  </div>
+  <div data-lang-block="en">
+  <div class="wrap hero">
+    <div class="text">
+      <span class="eyebrow"><a href="/#work">Work</a> / Actively</span>
+      <h1>Exploration completion 45% → 80%:<br>redesigning the start and finish flows</h1>
+      <p class="lead">Actively’s “Explore” records walks on a map. People weren’t getting stuck mid-walk. They stalled at <strong>the start and the finish</strong>. I cut starting down to a single tap and made the app show the record that will be saved before you end.</p>
+      <div class="ocards two">
+        <div class="ocard"><div class="v">9 → 18</div><div class="d">people who ended knowing their record was saved</div></div>
+        <div class="ocard"><div class="v">2 → 1 tap</div><div class="d">to start an exploration</div></div>
+      </div>
+    </div>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Product Designer<br>2 planners, 2 product designers, 3 developers</dd></div>
+      <div><dt>Timeline</dt><dd>Sep – Nov 2022 shipped<br>Nov 2026 redesign (personal)</dd></div>
+      <div><dt>Contribution</dt><dd>Explore UX &amp; UI design 70%<br>2026 redesign &amp; usability tests 100%</dd></div>
+    </dl>
+    <div class="hero-img"><img src="hero.webp" alt="Map screen for starting an exploration and a saved exploration record" width="1640" height="1890"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="outcome-en">
+      <div class="text">
+        <span class="label">The Outcome</span>
+        <h2>16 of 20 people went from start to save without getting stuck.</h2>
+        <p>I tested the same missions three times (AS IS, round 1, round 2), each with different participants. In round 2, people who kept their record to the end rose from 9 to 16, and people who knew it had been saved rose from 9 to 18.</p>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">45% → 80%</div><div class="d">kept their record to the end (9 → 16)</div></div>
+        <div class="ocard"><div class="v">9 → 18</div><div class="d">knew their record was saved after ending</div></div>
+        <div class="ocard"><div class="v">11 → 3</div><div class="d">found starting a hassle</div></div>
+      </div>
+    </section>
+
+    <section class="block" id="context-en">
+      <div class="text">
+        <span class="label">Context</span>
+        <h2>Turning walking from a chore into play</h2>
+        <p>Actively is a map-based activity app built around “gamifying everyday life.” Walking, visiting places and trading rewards all feel like a game. At its core is <strong>Explore</strong>, where you start and record an activity on the map.</p>
+        <p>We spend more time on screens and have fewer reasons to move. Step counters are everywhere, but they leave you with a step count and small rewards, and numbers alone don’t make you want to walk every day. Actively turns your own neighborhood into a map to explore. With a fox character you find new places, collect rewards and cheer friends on, so walking itself becomes the reason.</p>
+      </div>
+      <figure class="narrow">
+        <div class="frame"><img src="service.webp" alt="Home screen with step count and character, and a screen exploring on the map" width="1714" height="1659" loading="lazy"></div>
+        <figcaption>Screens as of 2024, recreated</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="challenge-en">
+      <div class="text">
+        <span class="label">The Challenge</span>
+        <h2>Of 20 people who started exploring, only 9 made it to a saved record.</h2>
+        <p>I gave 20 people in their 20s–30s who use a walking or running app at least once a month three missions in the existing Explore flow. Individual missions succeeded 46 times out of 60, but only 9 people finished all three. <strong>12 of the 14 failures happened at starting or ending.</strong></p>
+      </div>
+      <figure>
+        <div class="frame"><img src="problem.webp" alt="Success by mission: start 80%, resume 90%, end and save 60%, all three 45%" width="2000" height="847" loading="lazy"></div>
+        <figcaption>Baseline usability test · 20 walking/running app users (20s–30s, Sep 2022) · industry average task success 78% (Sauro, 2011)</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="research-en">
+      <div class="text">
+        <span class="label">Research</span>
+        <h2>Starting was a hassle, and ending felt risky.</h2>
+        <p>With the same 20 people, I asked “What do you think will happen if you tap this?” before each screen and compared the answer with what they did. At the start, having to pick an activity every time got in the way. At the end, people hesitated for fear of losing their record.</p>
+      </div>
+      <div class="finds">
+        <div class="find">
+          <div class="pct">55%</div>
+          <h4>Start: one extra step, every time</h4>
+          <p>11 of 20 said starting was a hassle, and people who chose cycling paused again while swiping through cards.</p>
+          <q>I only ever walk, so picking it every time is annoying.</q>
+        </div>
+        <div class="find">
+          <div class="pct">40%</div>
+          <h4>End: afraid the record would disappear</h4>
+          <p>8 of 20 expected the red X to delete their record, and 9 paused in front of it for 3+ seconds.</p>
+          <q>Doesn’t a red X mean delete? I can’t tap it in case I lose my record.</q>
+        </div>
+      </div>
+      <figure class="tint">
+        <div class="frame"><img src="research.webp" alt="Screens where people stopped at the start and the end, with their quotes" width="2000" height="858" loading="lazy"></div>
+        <figcaption>Feedback mentioned 4+ times · 20 walking/running app users (Oct 2022)</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="design-en">
+      <div class="text">
+        <span class="label">What I Designed</span>
+        <h2>Redesigning both ends so people don’t stall at either.</h2>
+        <p>I split each flow into AS IS → round 1 → round 2 and tested each round with new participants (AS IS 20, round 1 30, round 2 20, Nov – Dec 2022).</p>
+        <h3>1. Remember the last activity and start in one tap</h3>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="tag">AS IS</span><h4>An extra step every time you start</h4><ul><li>Choosing an activity was a required step between the start button and exploring</li><li>The last activity wasn’t remembered, so it always opened on walking</li></ul></div>
+        <div class="step"><span class="tag">Round 1</span><h4>Remember the last activity</h4><ul><li>The last activity showed first, so no more swiping to find it</li><li>Still two taps through a screen; 13 of 30 found it a hassle</li></ul></div>
+        <div class="step win"><span class="tag">Round 2 · Shipped</span><h4>Start in one tap</h4><ul><li>Removed the activity screen → 2 taps became 1</li><li>Activity chip above the start button → tap only to change it</li><li>Footprint icon became play (▶) → the button only means start</li></ul></div>
+      </div>
+      <figure class="tint">
+        <div class="frame"><img src="start.webp" alt="Start flow AS IS, round 1 and round 2. Round 2 keeps only the activity chip and play button" width="2000" height="1250" loading="lazy"></div>
+        <figcaption>Start flow · AS IS → round 1 → round 2</figcaption>
+      </figure>
+
+      <div class="text">
+        <h3>2. Turn the delete-looking X into stop, and confirm the save before ending</h3>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="tag">AS IS</span><h4>Ending without knowing if it saved</h4><ul><li>The end button was a red X that looked like delete</li><li>The end pop-up didn’t say whether the record would be saved</li><li>The paused banner read “Exploration stopped”</li><li>No saved result after ending</li></ul></div>
+        <div class="step"><span class="tag">Round 1</span><h4>Add a note to the pop-up</h4><ul><li>Added “Your record so far will be saved”</li><li>Still hesitated at the red X (12 of 30)</li><li>New: read pause as ended (7), didn’t know if it saved (17)</li></ul></div>
+        <div class="step win"><span class="tag">Round 2 · Shipped</span><h4>Buttons that say what they do before you tap</h4><ul><li>Red X → grey ■ : reads as a stop button</li><li>Pop-up → record summary sheet : see what will be saved first</li><li>“Paused” label : the paused state is clear</li><li>Saved result with undo : mistakes are easy to reverse</li></ul></div>
+      </div>
+      <figure class="tint">
+        <div class="frame"><img src="end.webp" alt="End flow AS IS, round 1 and round 2. Round 2 adds a stop button, a record summary sheet and a saved result screen" width="2000" height="837" loading="lazy"></div>
+        <figcaption>End flow · AS IS → round 1 → round 2</figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="result-en">
+      <div class="text">
+        <span class="label">The Result</span>
+        <h2>Let the buttons and screens speak, instead of adding explanations.</h2>
+        <p>Seeing the record that would be saved, participants said <strong>they knew their record would stay after ending</strong>. In round 2, 16 of 20 went from start to save without getting stuck, and starting took one step with no activity screen. Unlike the note added in round 1, showing the result on screen is what stopped people from hesitating.</p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">AS IS (20)</th><th scope="col">Round 1 (30)</th><th scope="col">Round 2 (20)</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+            <tr><td>Finished from start to save</td><td>45% (9)</td><td>63% (19)</td><td>80% (16)</td><td class="delta">+7</td></tr>
+            <tr><td>Knew the record was saved after ending</td><td>9/20</td><td>13/30</td><td>18/20</td><td class="delta">+9</td></tr>
+            <tr><td>Starting felt like a hassle (4+ out of 5)</td><td>55% (11)</td><td>43% (13)</td><td>15% (3)</td><td class="delta">−8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text" style="font-size:12px;color:rgba(0,0,0,.5)">Change compares AS IS and round 2, which had the same number of people · walking/running app users (AS IS 20, round 1 30, round 2 20, different participants each round, Nov – Dec 2022)</p>
+      <blockquote>
+        <p>“I could see my record before ending, so I wasn’t worried it would disappear.”</p>
+        <p>“It started right away with the activity I used last time. So easy.”</p>
+        <cite>Round 2 usability test participants</cite>
+      </blockquote>
+      <div class="text">
+        <h3>What’s left, and what I learned</h3>
+        <p>With the stop button and saved-result screen most people didn’t stall, but a few still hesitated before ending (3 of 20). “Ending felt risky” didn’t fully go away, so it remains the next problem to solve.</p>
+        <p>Added explanations weren’t really read; the failure of round 1 is what pushed round 2 to change the screen structure itself. Next, I plan to validate with outdoor tests while actually walking, and with the save completion rate after launch.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Project navigation">
+      <a href="/#work">← All projects</a>
+      <span class="off">Next · FLECT (Coming soon)</span>
+    </nav>
+  </div>
+  </div>
 </main>
 
 <footer class="foot">
@@ -354,7 +521,18 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     // 목차: 지금 읽는 섹션을 진하게, 막대를 그 옆으로
     var links = [].slice.call(document.querySelectorAll('.toc a')), bar = document.getElementById('toc-bar');
-    var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    var root = document.documentElement, secs = [];
+    // 언어마다 섹션 id가 달라요 (영어는 -en). 목차는 지금 언어의 섹션으로 이동해요
+    function mapSecs() { var suf = root.getAttribute('data-lang') === 'en' ? '-en' : ''; secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1) + suf); }); }
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { var t = secs[i]; if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); } }); });
+    function applyLang(l) {
+      root.lang = l; root.setAttribute('data-lang', l);
+      try { sessionStorage.setItem('site-lang', l); } catch (e) {}
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === l)); });
+      mapSecs(); if (typeof spy === 'function') spy();
+    }
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { applyLang(b.getAttribute('data-set-lang')); }); });
+    applyLang(root.getAttribute('data-lang') || 'ko');
     function spy() {
       var y = window.innerHeight * 0.35, cur = 0;
       secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top - y <= 0) cur = i; });
