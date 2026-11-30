@@ -69,6 +69,11 @@
   .text { max-width: var(--text); }
   .eyebrow { font-family: var(--ui); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { text-decoration: none; }
+  /* 홈으로 (아이콘: Lucide corner-up-left, ISC License) */
+  .home { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--nav); transition: color .15s ease; }
+  .home:hover { color: rgba(0, 0, 0, .85); }
+  .home svg { flex: none; }
+  .home + .eyebrow { display: block; }
   .eyebrow a:hover { color: var(--ink); }
 
   /* 히어로 */
@@ -204,6 +209,7 @@
   <!-- 히어로 -->
   <div class="wrap hero">
     <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
       <span class="eyebrow"><a href="/#work">Work</a> / Actively</span>
       <h1>탐험 완주율 45% → 80%,<br>시작과 종료 플로우 재설계</h1>
       <p class="lead">지도 위에서 걷기를 기록하는 Actively의 ‘탐험하기’. 사용자는 탐험 중이 아니라 <strong>시작과 끝</strong>에서 멈추고 있었습니다. 시작은 버튼 하나로 줄이고, 끝내기 전에 저장될 기록을 먼저 보여주도록 다시 설계했습니다.</p>
@@ -363,6 +369,7 @@
   <div data-lang-block="en">
   <div class="wrap hero">
     <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
       <span class="eyebrow"><a href="/#work">Work</a> / Actively</span>
       <h1>Exploration completion 45% → 80%:<br>redesigning the start and finish flows</h1>
       <p class="lead">Actively’s “Explore” records walks on a map. People weren’t getting stuck mid-walk. They stalled at <strong>the start and the finish</strong>. I cut starting down to a single tap and made the app show the record that will be saved before you end.</p>
