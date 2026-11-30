@@ -34,6 +34,8 @@
   .site-head.scrolled { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .nav { display: flex; justify-content: space-between; align-items: flex-start; max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
     font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--nav); }
+  /* 넓은 화면에선 메뉴 양 끝을 왼쪽 목차 선과 그 대칭 위치에 맞춰요 (본문 720 + 양쪽 200) */
+  @media (min-width: 1180px) { .nav { max-width: calc(var(--text) + 400px); padding-left: 0; padding-right: 0; } }
   .nav ul { list-style: none; margin: 0; padding: 0; }
   .nav a { text-decoration: none; color: var(--nav); }
   .nav a:hover { color: rgba(0, 0, 0, .85); }
@@ -65,7 +67,7 @@
 
   /* 목차 */
   /* 목차: 왼쪽 여백에 고정 (넓은 화면에서만 보여요) */
-  .toc { display: none; position: fixed; top: 148px; left: max(24px, calc((100vw - var(--text)) / 2 - 200px)); width: 152px; z-index: 30; gap: 12px; }
+  .toc { display: none; position: fixed; top: 148px; left: calc((100vw - var(--text)) / 2 - 200px); width: 152px; z-index: 30; gap: 12px; }
   .toc .track { position: relative; width: 1.5px; flex: none; border-radius: 1px; background: rgba(0, 0, 0, .08); }
   .toc .bar { position: absolute; left: 0; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: rgba(0, 0, 0, .8); transition: transform .26s cubic-bezier(.33, 1, .68, 1); }
   .toc ul { list-style: none; margin: 0; padding: 0; }
