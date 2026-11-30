@@ -77,6 +77,8 @@
     font-family: var(--nav-font); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase;  /* ericsin.com과 같은 자간 (12px에 0.48px) */
   }
   .nav .menu { justify-self: end; }
+  /* 넓은 화면에선 케이스 스터디 페이지와 같은 폭(1120px)으로 메뉴 양 끝을 맞춰요 */
+  @media (min-width: 1180px) { .nav { max-width: 1120px; padding-left: 0; padding-right: 0; } }
   /* 왼쪽: 이름 + 아래에서 바뀌는 역할 */
   .role { display: inline-grid; color: var(--nav); }
   .role span { grid-area: 1 / 1; white-space: nowrap; transition: opacity .4s ease, filter .4s ease, transform .4s ease; }
