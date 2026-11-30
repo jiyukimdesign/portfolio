@@ -40,7 +40,8 @@
   .where { font-variant-numeric: tabular-nums; }
 
   /* 본문 틀 */
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--edge); }
+  /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
+  .wrap { max-width: calc(var(--text) + var(--edge) * 2); margin: 0 auto; padding: 0 var(--edge); }
   .text { max-width: var(--text); }
   .eyebrow { font-family: var(--ui); font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .eyebrow a { text-decoration: none; }
@@ -64,14 +65,14 @@
 
   /* 목차 */
   /* 목차: 왼쪽 여백에 고정 (넓은 화면에서만 보여요) */
-  .toc { display: none; position: fixed; top: 148px; left: max(24px, calc((100vw - var(--max)) / 2 + var(--edge) - 184px)); width: 152px; z-index: 30; gap: 12px; }
+  .toc { display: none; position: fixed; top: 148px; left: max(24px, calc((100vw - var(--text)) / 2 - 200px)); width: 152px; z-index: 30; gap: 12px; }
   .toc .track { position: relative; width: 1.5px; flex: none; border-radius: 1px; background: rgba(0, 0, 0, .08); }
   .toc .bar { position: absolute; left: 0; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: rgba(0, 0, 0, .8); transition: transform .26s cubic-bezier(.33, 1, .68, 1); }
   .toc ul { list-style: none; margin: 0; padding: 0; }
   .toc a { display: block; padding: 3px 0; font-size: 12px; line-height: 18px; text-decoration: none; color: rgba(0, 0, 0, .4); transition: color .2s ease; }
   .toc a:hover { color: rgba(0, 0, 0, .7); }
   .toc a.on { color: rgba(0, 0, 0, .8); font-weight: 550; }
-  @media (min-width: 1360px) { .toc { display: flex; } }
+  @media (min-width: 1180px) { .toc { display: flex; } }
 
   /* 섹션 */
   section.block { padding-top: 120px; scroll-margin-top: 72px; }
