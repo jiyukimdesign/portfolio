@@ -92,8 +92,9 @@
   /* 가장 작은 글씨는 목차·상단 메뉴와 같은 12px */
   .meta dt { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .meta dd { margin: 6px 0 0; font-size: 13px; line-height: 18.85px; color: rgba(0, 0, 0, .65); }
-  .hero-img { margin-top: 56px; border-radius: 20px; overflow: hidden; background: #7b3aed; display: flex; justify-content: center; padding: 48px 24px 0; }
-  .hero-img img { width: min(560px, 100%); }
+  .hero-img { margin-top: 48px; border-radius: 16px; overflow: hidden; background: #7b3aed; display: flex; justify-content: center; align-items: flex-start; gap: 6%; padding: 48px 24px; }
+  .hero-img img { width: 34%; max-width: 240px; border-radius: 22px; box-shadow: 0 24px 48px rgba(32, 0, 90, .35); }
+  .hero-img img + img { margin-top: 40px; }
 
   /* 목차 */
   /* 목차: 왼쪽 여백에 고정 (넓은 화면에서만 보여요) */
@@ -121,6 +122,22 @@
   .note { margin-top: 24px; padding: 20px 24px; border-radius: 8px; background: #fafafa; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); border: 0; }
   .note .nl { display: block; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
   .note p { margin-top: 8px; font-size: 14px; }
+  /* 앱 화면 묶음 (단계별 라벨 + 화면 + 짧은 설명) */
+  .shots-fig { margin-top: 32px; }
+  .shots-fig .screens { display: flex; align-items: stretch; gap: 12px; }
+  .shots-fig .screens + .screens { margin-top: 16px; }
+  .shots-fig .grp { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #f6f7f9; }
+  .shots-fig .grp.win { background: var(--accent-soft); }
+  .shots-fig .grp .tag { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+  .shots-fig .grp.win .tag { background: var(--accent); box-shadow: none; color: #fff; }
+  .shots-fig .shots { display: flex; gap: 10px; justify-content: center; }
+  .shots-fig .shot { flex: 1; min-width: 0; max-width: 168px; display: flex; flex-direction: column; gap: 8px; }
+  .shots-fig .shot img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px rgba(0, 0, 0, .08); }
+  .shots-fig .shot span { font-size: 12px; line-height: 1.45; color: rgba(0, 0, 0, .6); }
+  .shots-fig .arrow { flex: none; align-self: center; font-size: 14px; color: rgba(0, 0, 0, .3); }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; }
+  .callout b { font-weight: 600; margin-right: 8px; }
+  @media (max-width: 760px) { .shots-fig .screens { flex-wrap: wrap; } .shots-fig .grp { flex-basis: 100% !important; } .shots-fig .arrow { display: none; } }
   /* Challenge 그래프 (HTML로 그린 막대) */
   .chart .plot { position: relative; height: 220px; margin-top: 8px; padding: 0 8px; display: flex; align-items: flex-end; gap: 24px; }
   .chart .grid i { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .06); }
@@ -180,7 +197,6 @@
   .find p { margin-top: 4px; font-size: 13px; line-height: 20px; }
   .find q { display: block; margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--accent-soft); font-size: 13px; color: var(--ink); quotes: "“" "”"; }
 
-  .callout { margin-top: 24px; padding: 16px 20px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 500; }
 
   /* 단계 목록 (AS IS → 1차 → 2차) */
   .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
@@ -270,7 +286,7 @@
       <div><dt>기여도</dt><dd>탐험하기 UX 설계 및 UI 디자인 70%<br>2026 재설계와 UT 100%</dd></div>
       <div class="wide"><dt>주도한 결정</dt><dd>탐험 시작을 버튼 하나로 줄이고, 종료 전에 기록을 확인하게 한 재설계</dd></div>
     </dl>
-    <div class="hero-img"><img src="hero.webp" alt="탐험을 시작하는 지도 화면과 탐험 기록이 저장된 화면" width="1640" height="1890"></div>
+    <div class="hero-img"><img src="s07.webp" alt="활동 칩 + 재생 버튼" width="600" height="1298"><img src="s13.webp" alt="저장 결과 + 되돌리기" width="600" height="1298"></div>
   </div>
 
   <div class="wrap">
@@ -284,9 +300,9 @@
         <h3>Actively의 답</h3>
         <p>매일 다니는 동네를 지도 위 탐험 무대로 바꿉니다. 여우 캐릭터와 새로운 장소를 찾고 리워드를 모으고 친구와 응원을 주고받습니다. 걷는 것 자체가 즐거워지는 이유를 만듭니다.</p>
       </div>
-      <figure class="narrow">
-        <div class="frame"><img src="service.webp" alt="걸음 수와 캐릭터가 보이는 홈 화면, 지도 위에서 탐험 중인 화면" width="1714" height="1659" loading="lazy"></div>
-        <figcaption>2024년 당시 화면 재구성</figcaption>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">탐험하기</span><div class="shots"><div class="shot"><img src="s01.webp" alt="지도 위에서 탐험 시작" width="600" height="1298" loading="lazy"><span>지도 위에서 탐험 시작</span></div><div class="shot"><img src="s10.webp" alt="걸으며 탐험 기록" width="600" height="1298" loading="lazy"><span>걸으며 탐험 기록</span></div></div></div></div>
+        <figcaption>탐험하기 · 지도 위에서 시작하고 기록해요</figcaption>
       </figure>
     </section>
 
@@ -336,10 +352,11 @@
           <q>빨간 X는 지우는 거 아니에요? 기록 날아갈까 봐 못 누르겠어요.</q><q>종료 누르면 저장되는 거예요? 지워지는 거예요?</q>
         </div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="research.webp" alt="시작 단계와 끝 단계에서 사용자가 멈춘 화면들과 사용자 발언" width="2000" height="858" loading="lazy"></div>
-        <figcaption>4번 이상 언급한 VoC 모음 (걷기, 러닝 앱 사용자 20명, 2022.10)</figcaption>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">시작</span><div class="shots"><div class="shot"><img src="s01.webp" alt="홈 · 발자국 버튼으로 시작" width="600" height="1298" loading="lazy"><span>홈 · 발자국 버튼으로 시작</span></div><div class="shot"><img src="s02.webp" alt="활동 선택 · 매번 걷기부터" width="600" height="1298" loading="lazy"><span>활동 선택 · 매번 걷기부터</span></div><div class="shot"><img src="s03.webp" alt="자전거를 찾으려 한 번 더 넘김" width="600" height="1298" loading="lazy"><span>자전거를 찾으려 한 번 더 넘김</span></div></div></div><div class="grp" style="flex:2 2 0"><span class="tag">끝</span><div class="shots"><div class="shot"><img src="s04.webp" alt="기록 중 · 빨간 X로 끝내기" width="600" height="1298" loading="lazy"><span>기록 중 · 빨간 X로 끝내기</span></div><div class="shot"><img src="s05.webp" alt="종료 팝업 · 저장 여부 안내 없음" width="600" height="1298" loading="lazy"><span>종료 팝업 · 저장 여부 안내 없음</span></div></div></div></div>
+        <figcaption>사용자가 멈춘 화면 · 시작(3단계)과 끝(2단계) · 걷기, 러닝 앱 사용자 20명 (2022.10)</figcaption>
       </figure>
+      <div class="callout"><b>공통 패턴</b> 탐험의 시작과 끝, 양 끝에서 사용자가 멈췄다.</div>
     </section>
 
     <section class="block" id="solution1">
@@ -353,8 +370,8 @@
         <div class="step"><span class="tag">1차</span><h4>마지막 활동을 기억</h4><ul><li>지난번 활동이 먼저 보여 다시 넘겨 찾을 필요는 없어짐</li><li>그래도 매번 화면을 거쳐 2번 눌러야 해서 30명 중 13명이 번거롭다고 답함</li></ul></div>
         <div class="step win"><span class="tag">2차 · 효과</span><h4>한 번에 시작하는 흐름</h4><ul><li>활동 선택화면 삭제 → 2번이 1번으로</li><li>시작(발자국) 버튼 위 활동 칩 → 바꿀 때만 누르면 됨</li><li>발자국을 재생(▶) 아이콘으로 → 버튼은 시작만 나타냄</li></ul></div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="start.webp" alt="시작 흐름 AS IS, 1차, 2차 화면 비교" width="2000" height="1250" loading="lazy"></div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">AS IS</span><div class="shots"><div class="shot"><img src="s01.webp" alt="홈 · 발자국 버튼으로 시작" width="600" height="1298" loading="lazy"><span>홈 · 발자국 버튼으로 시작</span></div><div class="shot"><img src="s02.webp" alt="활동 선택 · 매번 걷기부터" width="600" height="1298" loading="lazy"><span>활동 선택 · 매번 걷기부터</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">1차</span><div class="shots"><div class="shot"><img src="s06.webp" alt="지난번 활동이 먼저 보임" width="600" height="1298" loading="lazy"><span>지난번 활동이 먼저 보임</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">2차</span><div class="shots"><div class="shot"><img src="s07.webp" alt="활동 칩 + 재생 버튼" width="600" height="1298" loading="lazy"><span>활동 칩 + 재생 버튼</span></div></div></div></div>
         <figcaption>시작 흐름 · AS IS → 1차 → 2차</figcaption>
       </figure>
     </section>
@@ -370,8 +387,8 @@
         <div class="step"><span class="tag">1차</span><h4>팝업에 안내 문구 추가</h4><ul><li>팝업에 “지금까지의 기록은 저장돼요” 문구 추가</li><li>빨간 X 앞에서 망설임 (30명 중 12명)</li><li>문구를 넘겨 저장을 이해함 (30명 중 16명)</li><li>새로 발견: 일시정지를 끝난 걸로 봄 (7명), 끝낸 뒤 저장 여부를 모름 (17명)</li></ul></div>
         <div class="step win"><span class="tag">2차 · 효과</span><h4>누르기 전에 뜻이 보이는 버튼들</h4><ul><li>빨간 X → 회색 ■ : 끝내는 버튼으로 읽힘</li><li>팝업 → 기록 요약 시트 : 저장될 기록을 먼저 봄</li><li>‘일시정지됨’으로 변경 : 멈춘 상태가 분명해짐</li><li>저장 결과와 되돌리기 : 실수도 바로 되돌림</li></ul></div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="end.webp" alt="종료 흐름 AS IS, 1차, 2차 화면 비교" width="2000" height="837" loading="lazy"></div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">AS IS</span><div class="shots"><div class="shot"><img src="s04.webp" alt="기록 중 · 빨간 X로 끝내기" width="600" height="1298" loading="lazy"><span>기록 중 · 빨간 X로 끝내기</span></div><div class="shot"><img src="s05.webp" alt="종료 팝업 · 저장 여부 안내 없음" width="600" height="1298" loading="lazy"><span>종료 팝업 · 저장 여부 안내 없음</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">1차</span><div class="shots"><div class="shot"><img src="s09.webp" alt="팝업에 저장 안내 문구" width="600" height="1298" loading="lazy"><span>팝업에 저장 안내 문구</span></div></div></div></div><div class="screens"><div class="grp win" style="flex:4 4 0"><span class="tag">2차</span><div class="shots"><div class="shot"><img src="s10.webp" alt="기록 중 · 회색 ■ 정지" width="600" height="1298" loading="lazy"><span>기록 중 · 회색 ■ 정지</span></div><div class="shot"><img src="s11.webp" alt="‘일시정지됨’ 배너" width="600" height="1298" loading="lazy"><span>‘일시정지됨’ 배너</span></div><div class="shot"><img src="s12.webp" alt="기록 요약 시트" width="600" height="1298" loading="lazy"><span>기록 요약 시트</span></div><div class="shot"><img src="s13.webp" alt="저장 결과 + 되돌리기" width="600" height="1298" loading="lazy"><span>저장 결과 + 되돌리기</span></div></div></div></div>
         <figcaption>종료 흐름 · AS IS → 1차 → 2차</figcaption>
       </figure>
     </section>
@@ -442,7 +459,7 @@
       <div><dt>Contribution</dt><dd>Explore UX design and UI design 70%<br>2026 redesign and usability tests 100%</dd></div>
       <div class="wide"><dt>Key decision</dt><dd>Cut starting an exploration down to one button, and let people check their record before ending</dd></div>
     </dl>
-    <div class="hero-img"><img src="hero.webp" alt="Map screen for starting an exploration and a saved exploration record" width="1640" height="1890"></div>
+    <div class="hero-img"><img src="s07.webp" alt="Activity chip + play button" width="600" height="1298"><img src="s13.webp" alt="Saved result + undo" width="600" height="1298"></div>
   </div>
 
   <div class="wrap">
@@ -456,9 +473,9 @@
         <h3>Actively’s answer</h3>
         <p>It turns the neighborhood you walk every day into a stage for exploring on the map. With a fox character you find new places, collect rewards and cheer friends on. It gives walking itself a reason to be fun.</p>
       </div>
-      <figure class="narrow">
-        <div class="frame"><img src="service.webp" alt="Home screen with step count and character, and a screen exploring on the map" width="1714" height="1659" loading="lazy"></div>
-        <figcaption>Screens as of 2024, recreated</figcaption>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">Explore</span><div class="shots"><div class="shot"><img src="s01.webp" alt="Start exploring on the map" width="600" height="1298" loading="lazy"><span>Start exploring on the map</span></div><div class="shot"><img src="s10.webp" alt="Recording while you walk" width="600" height="1298" loading="lazy"><span>Recording while you walk</span></div></div></div></div>
+        <figcaption>Explore · start and record on the map</figcaption>
       </figure>
     </section>
 
@@ -508,10 +525,11 @@
           <q>Doesn’t a red X mean delete? I can’t tap it in case my record disappears.</q><q>If I tap end, does it save? Or does it get erased?</q>
         </div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="research.webp" alt="Screens where people stopped at the start and the end, with their quotes" width="2000" height="858" loading="lazy"></div>
-        <figcaption>Feedback mentioned 4+ times (20 walking/running app users, Oct 2022)</figcaption>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">Start</span><div class="shots"><div class="shot"><img src="s01.webp" alt="Home · start with the footprint button" width="600" height="1298" loading="lazy"><span>Home · start with the footprint button</span></div><div class="shot"><img src="s02.webp" alt="Pick an activity · always opens on walking" width="600" height="1298" loading="lazy"><span>Pick an activity · always opens on walking</span></div><div class="shot"><img src="s03.webp" alt="One more swipe to find cycling" width="600" height="1298" loading="lazy"><span>One more swipe to find cycling</span></div></div></div><div class="grp" style="flex:2 2 0"><span class="tag">End</span><div class="shots"><div class="shot"><img src="s04.webp" alt="Recording · end with a red X" width="600" height="1298" loading="lazy"><span>Recording · end with a red X</span></div><div class="shot"><img src="s05.webp" alt="End pop-up · no word on saving" width="600" height="1298" loading="lazy"><span>End pop-up · no word on saving</span></div></div></div></div>
+        <figcaption>Where people stopped · start (3 steps) and end (2 steps) · 20 walking/running app users (Oct 2022)</figcaption>
       </figure>
+      <div class="callout"><b>Common pattern</b> People stopped at both ends of an exploration: the start and the finish.</div>
     </section>
 
     <section class="block" id="solution1-en">
@@ -525,8 +543,8 @@
         <div class="step"><span class="tag">Round 1</span><h4>Remember the last activity</h4><ul><li>The last activity shows first, so no need to swipe to find it again</li><li>Still two taps through a screen every time; 13 of 30 found it a hassle</li></ul></div>
         <div class="step win"><span class="tag">Round 2 · Effect</span><h4>Start in one tap</h4><ul><li>Removed the activity screen → 2 taps became 1</li><li>Activity chip above the start (footprint) button → tap only to change it</li><li>Footprint became a play (▶) icon → the button only means start</li></ul></div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="start.webp" alt="Start flow AS IS, round 1 and round 2 compared" width="2000" height="1250" loading="lazy"></div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">AS IS</span><div class="shots"><div class="shot"><img src="s01.webp" alt="Home · start with the footprint button" width="600" height="1298" loading="lazy"><span>Home · start with the footprint button</span></div><div class="shot"><img src="s02.webp" alt="Pick an activity · always opens on walking" width="600" height="1298" loading="lazy"><span>Pick an activity · always opens on walking</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">Round 1</span><div class="shots"><div class="shot"><img src="s06.webp" alt="Last activity shown first" width="600" height="1298" loading="lazy"><span>Last activity shown first</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">Round 2</span><div class="shots"><div class="shot"><img src="s07.webp" alt="Activity chip + play button" width="600" height="1298" loading="lazy"><span>Activity chip + play button</span></div></div></div></div>
         <figcaption>Start flow · AS IS → round 1 → round 2</figcaption>
       </figure>
     </section>
@@ -542,8 +560,8 @@
         <div class="step"><span class="tag">Round 1</span><h4>Add a note to the pop-up</h4><ul><li>Added “Your record so far will be saved” to the pop-up</li><li>Hesitated at the red X (12 of 30)</li><li>Understood it saves after reading the note (16 of 30)</li><li>New: read pause as ended (7), didn’t know if it saved after ending (17)</li></ul></div>
         <div class="step win"><span class="tag">Round 2 · Effect</span><h4>Buttons that show their meaning before you tap</h4><ul><li>Red X → grey ■ : reads as an end button</li><li>Pop-up → record summary sheet : see the record that will be saved first</li><li>Changed to “Paused” : the paused state is clear</li><li>Saved result with undo : mistakes can be undone right away</li></ul></div>
       </div>
-      <figure class="tint">
-        <div class="frame"><img src="end.webp" alt="End flow AS IS, round 1 and round 2 compared" width="2000" height="837" loading="lazy"></div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:2 2 0"><span class="tag">AS IS</span><div class="shots"><div class="shot"><img src="s04.webp" alt="Recording · end with a red X" width="600" height="1298" loading="lazy"><span>Recording · end with a red X</span></div><div class="shot"><img src="s05.webp" alt="End pop-up · no word on saving" width="600" height="1298" loading="lazy"><span>End pop-up · no word on saving</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp" style="flex:1 1 0"><span class="tag">Round 1</span><div class="shots"><div class="shot"><img src="s09.webp" alt="Save note in the pop-up" width="600" height="1298" loading="lazy"><span>Save note in the pop-up</span></div></div></div></div><div class="screens"><div class="grp win" style="flex:4 4 0"><span class="tag">Round 2</span><div class="shots"><div class="shot"><img src="s10.webp" alt="Recording · grey ■ stop" width="600" height="1298" loading="lazy"><span>Recording · grey ■ stop</span></div><div class="shot"><img src="s11.webp" alt="“Paused” banner" width="600" height="1298" loading="lazy"><span>“Paused” banner</span></div><div class="shot"><img src="s12.webp" alt="Record summary sheet" width="600" height="1298" loading="lazy"><span>Record summary sheet</span></div><div class="shot"><img src="s13.webp" alt="Saved result + undo" width="600" height="1298" loading="lazy"><span>Saved result + undo</span></div></div></div></div>
         <figcaption>End flow · AS IS → round 1 → round 2</figcaption>
       </figure>
     </section>
@@ -617,7 +635,7 @@
     // 들어올 때 효과: 히어로 → 섹션 요소들을 차례로
     var docEl = document.documentElement;
     if (docEl.classList.contains('reveal') && 'IntersectionObserver' in window) {
-      var sel = '.hero .home, .hero .eyebrow, .hero h1, .hero .lead, .hero .ocards, .meta, .hero-img, .label, section h2, section h3, section .text > p, section > p, figure, .ocards .ocard, .finds .find, .steps .step, .table-box, blockquote, .note, .pager';
+      var sel = '.hero .home, .hero .eyebrow, .hero h1, .hero .lead, .hero .ocards, .meta, .hero-img, .label, section h2, section h3, section .text > p, section > p, figure, .ocards .ocard, .finds .find, .steps .step, .table-box, blockquote, .note, .callout, .pager';
       var items = [].slice.call(document.querySelectorAll(sel));
       items.forEach(function (el) { el.classList.add('rv'); });
       var rio = new IntersectionObserver(function (es) {
