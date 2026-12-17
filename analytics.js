@@ -3,7 +3,7 @@
 // - 아래 track() 은 포트폴리오에서 꼭 보고 싶은 행동만 이름 붙여 따로 보내요
 // - 내 방문 빼기: 아무 페이지에 ?notrack=1 을 붙여 한 번 열면 이 브라우저는 계속 제외돼요 (?notrack=0 으로 해제)
 (function () {
-  var API_KEY = 'AMPLITUDE_API_KEY'; // 포트폴리오 전용 Amplitude 프로젝트의 API 키
+  var API_KEY = 'c3602a5f5c75851f87a8f292d109a233'; // 포트폴리오 전용 Amplitude 프로젝트의 API 키
   var queue = [];
   window.track = function (name, props) { queue.push([name, props || {}]); };
 
