@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연차각 · Jiyu Kim</title>
+<script>
+  // 메인 페이지에서 고른 언어를 이어받아요 (같은 탭에서만, 기본: 한국어)
+  (function () { var l = 'ko'; try { l = sessionStorage.getItem('site-lang') || 'ko'; } catch (e) {} if (l !== 'en') l = 'ko'; document.documentElement.lang = l; document.documentElement.setAttribute('data-lang', l);
+    // 글 나타나는 효과: 움직임 줄이기 설정이 아니면 켜요 (스크립트가 안 돌면 그냥 다 보여요)
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('reveal'); })();
+</script>
+<meta name="description" content="첫 질문 통과율 63% → 96%, 묻는 건 줄이고 결과는 먼저 보여 주기">
+<meta property="og:title" content="연차각 · Jiyu Kim">
+<meta property="og:description" content="첫 질문 통과율 63% → 96%, 묻는 건 줄이고 결과는 먼저 보여 주기">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  /* Geist Mono, Inter (SIL Open Font License) */
+  @font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("/fonts/Inter-Variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --bg: #ffffff; --ink: #1e1e1e; --body: #515f6b; --muted: #8a9099; --nav: rgba(0, 0, 0, .55);
+    --line: #e8eaed; --panel: #f4f2fb; --accent: #2b56d6; --accent-soft: #e8f0fe; --fill: #3b6cf6; --fill-h: #2b56d6; --on-fill: #fff; --bar: #cbdafc; --bar-h: #b3c9fa; --hero-bg: #1f47c2; --hl: 59, 108, 246; --panel: #f0f5ff;
+    --sans: "Inter", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --ui: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, Menlo, monospace;
+    --edge: 32px; --max: 1024px; --text: 720px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-behavior: smooth; }
+  /* 글씨 크기는 andreavollendorf.com 케이스 스터디와 같게: 본문 14px/23.2px, H1 32px, H2 24px, 라벨 10·13px, 캡션 12px */
+  body { margin: 0; background: var(--bg); color: rgba(0, 0, 0, .8); font-family: var(--sans); font-size: 14px; line-height: 23.2px; font-weight: 450; letter-spacing: -.005em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+
+  /* 상단 메뉴 (메인과 같은 모양) */
+  .site-head { position: sticky; top: 0; z-index: 40; transition: background-color .25s ease; }
+  .site-head.scrolled { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .nav { display: flex; justify-content: space-between; align-items: flex-start; max-width: var(--max); margin: 0 auto; padding: 20px var(--edge);
+    font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--nav); }
+  /* 넓은 화면에선 메뉴 양 끝을 왼쪽 목차 선과 그 대칭 위치에 맞춰요 (본문 720 + 양쪽 200) */
+  @media (min-width: 1180px) {
+    .nav { max-width: calc(var(--text) + 400px); padding-left: 0; padding-right: 0; }
+  }
+  .nav ul { list-style: none; margin: 0; padding: 0; }
+  .nav a { text-decoration: none; color: var(--nav); }
+  .nav a:hover { color: rgba(0, 0, 0, .85); }
+  .where { position: relative; font-variant-numeric: tabular-nums; }
+  /* KO / EN (메인과 같은 모양) */
+  .prefs { position: absolute; left: 0; top: 100%; white-space: nowrap; }
+  .seg { display: flex; align-items: center; gap: 6px; height: 16px; color: rgba(0, 0, 0, .32); }
+  .seg button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(0, 0, 0, .32); transition: color .15s ease; }
+  .seg button::after { content: ""; position: absolute; inset: -8px -4px; }
+  .seg button:hover { color: var(--nav); }
+  .seg button[aria-pressed="true"] { color: #111; }
+  .seg button:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 2px; }
+  html[data-lang="ko"] [data-lang-block="en"], html[data-lang="en"] [data-lang-block="ko"] { display: none; }
+
+  /* 본문 틀 */
+  /* 본문은 720px 한 줄 기둥으로 화면 가운데에 (위 메뉴만 넓게) */
+  .wrap { max-width: calc(var(--text) + var(--edge) * 2); margin: 0 auto; padding: 0 var(--edge); }
+  /* 넓은 화면: 본문은 목차 칸(200px) 오른쪽부터 메뉴 오른쪽 끝까지. 글은 720px, 이미지·카드는 끝까지 */
+  /* 오른쪽 끝은 상단 메뉴(WORK·JOURNAL·CONTACT) 글자 시작선까지 */
+  @media (min-width: 1180px) {
+    .wrap { max-width: calc(var(--text) + 400px); padding-left: 200px; padding-right: var(--menu-w, 54px); }
+    /* 글·이미지·카드·표 모두 720px 한 기둥으로, 본문 영역 가운데에 */
+    .wrap > *, section.block > * { max-width: var(--text); margin-left: auto; margin-right: auto; }
+  }
+  .text { max-width: var(--text); }
+  .eyebrow { font-family: var(--ui); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow a { text-decoration: none; }
+  /* 홈으로 (아이콘: Lucide corner-up-left, ISC License) */
+  .home { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: var(--nav); transition: color .15s ease; }
+  .home:hover { color: rgba(0, 0, 0, .85); }
+  .home svg { flex: none; }
+  .home + .eyebrow { display: block; }
+  .eyebrow a:hover { color: var(--ink); }
+
+  /* 히어로 */
+  .hero { padding-top: 72px; }
+  .hero h1 { margin: 12px 0 0; font-size: 32px; line-height: 36.8px; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  .hero .lead { margin: 16px 0 0; font-size: 14px; line-height: 23.2px; color: rgba(0, 0, 0, .8); }
+  /* 성과 카드 (andreavollendorf.com Outcomes 박스와 같은 스타일) */
+  .ocards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+  .ocards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ocard { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+  .ocard .v { margin-bottom: 4px; font-size: 20px; line-height: 1.4; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .ocard .d { font-size: 13px; line-height: 1.45; color: rgba(0, 0, 0, .5); }
+  .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+  /* 가장 작은 글씨는 목차·상단 메뉴와 같은 12px */
+  .meta dt { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .meta dd { margin: 6px 0 0; font-size: 13px; line-height: 18.85px; color: rgba(0, 0, 0, .65); }
+  .hero-img { margin-top: 48px; border-radius: 16px; overflow: hidden; background: var(--hero-bg); display: flex; justify-content: center; align-items: flex-start; gap: 6%; padding: 48px 24px; }
+  .hero-img img { width: 34%; max-width: 240px; border-radius: 22px; box-shadow: 0 24px 48px rgba(0, 0, 0, .25); }
+  .hero-img img + img { margin-top: 40px; }
+
+  /* 목차 */
+  /* 목차: 왼쪽 여백에 고정 (넓은 화면에서만 보여요) */
+  .toc { display: none; position: fixed; top: 160px; left: calc((100vw - var(--text)) / 2 - 200px); width: 152px; z-index: 30; gap: 12px; }
+  .toc .track { position: relative; width: 1.5px; flex: none; border-radius: 1px; background: rgba(0, 0, 0, .08); }
+  .toc .bar { position: absolute; left: 0; top: 0; width: 1.5px; height: 12px; border-radius: 1px; background: rgba(0, 0, 0, .8); transition: transform .26s cubic-bezier(.33, 1, .68, 1); }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  /* 목차 글씨는 상단 메뉴와 같게: Geist Mono 12px 대문자 */
+  .toc a { display: block; padding: 3px 0; font-family: var(--ui); font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; color: rgba(0, 0, 0, .4); transition: color .2s ease; }
+  .toc a:hover { color: rgba(0, 0, 0, .7); }
+  .toc a.on { color: rgba(0, 0, 0, .85); }
+  @media (min-width: 1180px) { .toc { display: flex; } }
+
+  /* 섹션 */
+  section.block { padding-top: 120px; scroll-margin-top: 72px; }
+  .label { display: flex; align-items: center; gap: 12px; font-family: var(--ui); font-size: 13px; font-weight: 550; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  /* 소제목 옆 가는 줄 (andreavollendorf.com과 같은 방식) */
+  .label::after { content: ""; flex: 1; height: 1px; background: rgba(0, 0, 0, .08); }
+  h2 { margin: 8px 0 0; font-size: 24px; line-height: 33.6px; font-weight: 500; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  h3 { margin: 48px 0 0; font-size: 16px; line-height: 24px; font-weight: 550; letter-spacing: -.01em; color: rgba(0, 0, 0, .85); }
+  p { margin: 16px 0 0; }
+  .meta .wide { grid-column: 1 / -1; }
+  .find .pct small { display: block; margin-top: 6px; font-size: 12px; font-weight: 450; letter-spacing: 0; color: rgba(0, 0, 0, .5); }
+  p.sub { font-size: 12px; line-height: 18px; color: rgba(0, 0, 0, .5); }
+  .note { margin-top: 24px; padding: 20px 24px; border-radius: 8px; background: #fafafa; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); border: 0; }
+  .note .nl { display: block; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .note p { margin-top: 8px; font-size: 14px; }
+  /* 앱 화면 묶음 (단계별 라벨 + 화면 + 짧은 설명) */
+  .shots-fig { margin-top: 32px; }
+  .shots-fig .screens { display: flex; align-items: stretch; gap: 12px; }
+  .shots-fig .screens + .screens { margin-top: 16px; }
+  .shots-fig .grp { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #f6f7f9; }
+  .shots-fig .grp.win { background: var(--accent-soft); }
+  .shots-fig .grp .tag { align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+  .shots-fig .grp.win .tag { background: var(--fill); box-shadow: none; color: var(--on-fill); }
+  .shots-fig .shots { display: flex; gap: 10px; justify-content: center; }
+  .shots-fig .shot { flex: 1; min-width: 0; max-width: 168px; display: flex; flex-direction: column; gap: 8px; }
+  .shots-fig .shot img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 16px rgba(0, 0, 0, .08); }
+  .shots-fig .shot span { font-size: 12px; line-height: 1.45; color: rgba(0, 0, 0, .6); }
+  .shots-fig .arrow { flex: none; align-self: center; font-size: 14px; color: rgba(0, 0, 0, .3); }
+  .callout { margin-top: 16px; padding: 14px 18px; border-radius: 8px; background: var(--fill); color: var(--on-fill); font-size: 14px; }
+  .callout b { font-weight: 600; margin-right: 8px; }
+  @media (max-width: 760px) { .shots-fig .screens { flex-wrap: wrap; } .shots-fig .grp { flex-basis: 100% !important; } .shots-fig .arrow { display: none; } }
+  /* Challenge 그래프 (HTML로 그린 막대) */
+  .chart .plot { position: relative; height: 220px; margin-top: 8px; padding: 0 8px; display: flex; align-items: flex-end; gap: 24px; }
+  .chart .grid i { position: absolute; left: 0; right: 0; height: 1px; background: rgba(0, 0, 0, .06); }
+  .chart .grid i:first-child { background: rgba(0, 0, 0, .18); }
+  .chart .bench { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(0, 0, 0, .28); z-index: 2; pointer-events: none; }
+  .chart .bench span { position: absolute; right: 0; bottom: 4px; padding-left: 8px; background: #fff; font-family: var(--ui); font-size: 12px; letter-spacing: .02em; color: rgba(0, 0, 0, .5); }
+  .chart .col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; }
+  .chart .bar { position: relative; width: min(56px, 70%); border-radius: 4px 4px 0 0; background: var(--bar); transition: background-color .15s ease; }
+  .chart .col.key .bar { background: var(--fill); }
+  .chart .col:hover .bar, .chart .col:focus-visible .bar { background: var(--bar-h); }
+  .chart .col.key:hover .bar, .chart .col.key:focus-visible .bar { background: var(--fill-h); }
+  .chart .val { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 1.25; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .chart .val small { font-size: 12px; font-weight: 450; color: rgba(0, 0, 0, .5); }
+  .chart .sep { align-self: stretch; width: 1px; flex: none; background: rgba(0, 0, 0, .1); }
+  .chart .tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none; white-space: nowrap; padding: 6px 10px; border-radius: 6px; background: #1e1e1e; color: #fff; font-size: 12px; transition: opacity .15s ease, transform .15s ease; z-index: 3; }
+  .chart .col:hover .tip, .chart .col:focus-visible .tip { opacity: 1; transform: translateX(-50%); }
+  .chart .xlabels { display: flex; gap: 24px; padding: 10px 8px 0; font-size: 13px; color: rgba(0, 0, 0, .65); text-align: center; }
+  .chart .xlabels span { flex: 1; }
+  .chart .xlabels .gap { flex: none; width: 1px; }
+  .chart .xlabels .key { color: rgba(0, 0, 0, .85); font-weight: 500; }
+  .chart .ocards { margin-top: 24px; }
+  /* 그래프 막대는 아래에서 자라나요 */
+  html.reveal .chart.rv .bar { transform: scaleY(0); transform-origin: bottom; transition: transform 1s cubic-bezier(.22, 1, .36, 1) .25s; }
+  html.reveal .chart.rv .col:nth-child(4) .bar { transition-delay: .33s; } html.reveal .chart.rv .col:nth-child(5) .bar { transition-delay: .41s; } html.reveal .chart.rv .col:nth-child(7) .bar { transition-delay: .55s; }
+  html.reveal .chart.rv.in .bar { transform: none; }
+
+  /* 가로 막대 (설문) */
+  .hbars { margin-top: 28px; }
+  .hbars h4 { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: rgba(0, 0, 0, .85); }
+  .hbars + .hbars { margin-top: 28px; }
+  .hbar { display: grid; grid-template-columns: 88px minmax(0, 1fr) 96px; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; }
+  .hbar .k { color: rgba(0, 0, 0, .65); }
+  .hbar .track { height: 10px; border-radius: 0 4px 4px 0; background: #f1f2f4; overflow: hidden; }
+  .hbar .fillbar { height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); }
+  .hbar.key .fillbar { background: var(--fill); }
+  .hbar .n { text-align: right; color: rgba(0, 0, 0, .85); font-variant-numeric: tabular-nums; }
+  .hbar .n small { color: rgba(0, 0, 0, .5); font-size: 12px; }
+  html.reveal .hbars.rv .fillbar { transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.22, 1, .36, 1) .2s; }
+  html.reveal .hbars.rv.in .fillbar { transform: none; }
+  /* 순환 흐름 알약 */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; padding: 16px; border-radius: 12px; background: #f6f7f9; }
+  .flow .pill { padding: 6px 14px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); font-size: 13px; color: rgba(0, 0, 0, .85); }
+  .flow .pill.on { background: var(--fill); color: var(--on-fill); box-shadow: none; }
+  .flow .pill.dash { background: transparent; box-shadow: none; border: 1px dashed rgba(0, 0, 0, .25); color: rgba(0, 0, 0, .45); }
+  .flow .sep2 { color: rgba(0, 0, 0, .3); font-size: 13px; }
+  .flow .x { color: #e5484d; font-weight: 600; }
+  .flow .cap { flex-basis: 100%; margin-top: 4px; font-size: 12px; color: rgba(0, 0, 0, .5); }
+  /* 정보 카드 */
+  .icards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .icards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .icard { padding: 18px 20px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), inset 0 0 0 1px rgba(0, 0, 0, .06); }
+  .icard .k { font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  .icard .big { margin-top: 8px; font-size: 24px; font-weight: 500; letter-spacing: -.02em; color: rgba(0, 0, 0, .85); }
+  .icard h4 { margin: 8px 0 0; font-size: 14px; font-weight: 550; line-height: 1.5; color: rgba(0, 0, 0, .85); }
+  .icard p { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: rgba(0, 0, 0, .65); }
+  .icard q { display: block; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--accent-soft); font-size: 13px; line-height: 20px; color: var(--ink); quotes: "“" "”"; }
+  .icard .src { display: block; margin-top: 10px; font-size: 12px; color: rgba(0, 0, 0, .45); }
+  .finds.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .finds.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .find.muted { background: #fafafa; }
+  .find.muted .pct { color: rgba(0, 0, 0, .35); }
+  .find .cnt { display: block; margin-top: 10px; font-size: 12px; color: rgba(0, 0, 0, .45); }
+  .step q { display: block; margin-top: 10px; padding-left: 10px; border-left: 2px solid rgba(0, 0, 0, .1); font-size: 13px; line-height: 20px; color: var(--ink); quotes: "“" "”"; }
+  .step.win q { border-left-color: rgba(var(--hl), .45); }
+  .chart.nobench .bench { display: none; }
+  @media (max-width: 760px) { .icards, .icards.three, .finds.three { grid-template-columns: minmax(0, 1fr); } .hbar { grid-template-columns: 72px minmax(0, 1fr) 84px; } }
+  /* 들어올 때 효과: 살짝 흐릿하게 아래에서 떠오르며 또렷해져요 */
+  html.reveal .rv { opacity: 0; transform: translateY(14px); filter: blur(6px);
+    transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1), filter .9s cubic-bezier(.22, 1, .36, 1);
+    transition-delay: var(--rv-d, 0ms); will-change: opacity, transform, filter; }
+  html.reveal .rv.in { opacity: 1; transform: none; filter: none; }
+  html.reveal .toc { opacity: 0; transition: opacity 1s ease .5s; }
+  html.reveal.ready .toc { opacity: 1; }
+  /* 중요한 부분: 굵게 대신 연보라 형광펜. 화면에 들어오면 왼쪽부터 칠해져요 */
+  strong {
+    font-weight: inherit; color: inherit; padding: .04em .06em; border-radius: .25em .2em .22em .18em;
+    background-image: linear-gradient(82deg, rgba(var(--hl), .28), rgba(var(--hl), .09) 6%, rgba(var(--hl), .16) 93%, rgba(var(--hl), .32));
+    background-repeat: no-repeat; background-size: 0% 100%;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: background-size 1s cubic-bezier(.65, 0, .35, 1);
+  }
+  strong.lit { background-size: 100% 100%; }
+  @media (prefers-reduced-motion: reduce) { strong { transition: none; background-size: 100% 100%; } }
+  figure { margin: 40px 0 0; }
+  figure .frame { border-radius: 16px; overflow: hidden; background: #fafafa; border: 1px solid var(--line); }
+  figure.tint .frame { background: var(--panel); border-color: transparent; }
+  figure.narrow .frame { background: #fff; display: flex; justify-content: center; padding: 32px 24px 0; }
+  figure.narrow .frame img { width: min(520px, 100%); }
+  figcaption { margin-top: 8px; font-size: 12px; line-height: 18px; font-style: italic; color: rgba(0, 0, 0, .5); }
+
+  /* 숫자 카드 */
+
+  /* 발견 카드 */
+  .finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+  .find { padding: 24px; border-radius: 14px; border: 1px solid var(--line); }
+  .find .pct { font-size: 24px; font-weight: 600; letter-spacing: -.03em; color: var(--accent); line-height: 1; }
+  .find h4 { margin: 10px 0 0; font-size: 14px; line-height: 23.2px; color: var(--ink); font-weight: 600; }
+  .find p { margin-top: 4px; font-size: 13px; line-height: 20px; }
+  .find q { display: block; margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--accent-soft); font-size: 13px; color: var(--ink); quotes: "“" "”"; }
+
+
+  /* 단계 목록 (AS IS → 1차 → 2차) */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+  .step { padding: 20px; border-radius: 14px; background: #fafafa; border: 1px solid var(--line); }
+  .step.win { background: var(--accent-soft); border-color: transparent; }
+  .step .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #fff; border: 1px solid var(--line); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+  .step.win .tag { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+  .step h4 { margin: 10px 0 0; font-size: 14px; line-height: 23.2px; color: var(--ink); font-weight: 600; }
+  .step ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+  .step li + li { margin-top: 4px; }
+
+  /* 결과 표 */
+  .table-box { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 560px; }
+  th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+  thead th { white-space: nowrap; font-family: var(--ui); font-size: 12px; font-weight: 500; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: #fafafa; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); }
+  td.delta { color: var(--accent); font-weight: 600; }
+
+  blockquote { margin: 32px 0 0; padding: 24px 28px; border-radius: 14px; background: var(--panel); }
+  blockquote p { margin: 0; font-size: 14px; line-height: 22.4px; color: rgba(0, 0, 0, .65); }
+  blockquote p + p { margin-top: 8px; }
+  blockquote cite { display: block; margin-top: 12px; font-style: normal; font-size: 12px; color: var(--muted); }
+
+
+  /* 다음 프로젝트 */
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 160px; padding: 24px 0; border-top: 1px solid var(--line); font-family: var(--ui); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .pager { margin-bottom: 72px; }   /* ← All projects 와 하단 사이 여백 */
+  .pager a { text-decoration: none; color: var(--nav); }
+  .pager a:hover { color: var(--ink); }
+  .pager .off { color: #b9bdc3; }
+  .foot { border-top: 1px solid #ececec; }
+  .foot .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; font-family: var(--ui); font-size: 12px; letter-spacing: .04em; color: rgba(0, 0, 0, .5); }
+
+  @media (max-width: 760px) {
+    .hero h1 { font-size: 26px; line-height: 32px; }
+    .hero h1 br, section h2 br { display: none; }
+    :root { --edge: 16px; }
+    .hero { padding-top: 40px; }
+    .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ocards, .ocards.two, .finds, .steps { grid-template-columns: minmax(0, 1fr); }
+    .meta { grid-template-columns: minmax(0, 1fr); }
+    section.block { padding-top: 88px; }
+    .hero-img { padding: 28px 16px 0; border-radius: 14px; }
+  }
+
+  /* 색 토큰 목록 */
+  .tokens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 24px; font-size: 13px; }
+  .tokens div { display: flex; align-items: center; gap: 10px; }
+  .tokens i { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+  .tokens code { font-family: var(--ui); font-size: 12px; color: rgba(0, 0, 0, .85); }
+  .tokens span { color: rgba(0, 0, 0, .55); }
+  .links a { margin-right: 16px; }
+  @media (max-width: 760px) { .tokens { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="site-head" id="site-head">
+  <nav class="nav" aria-label="Main">
+    <div class="where">Seoul, ROK<br><span id="clock">—</span>
+      <div class="prefs"><span class="seg" role="group" aria-label="Language"><button type="button" data-set-lang="ko">KO</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en">EN</button></span></div>
+    </div>
+    <ul>
+      <li><a href="/#work">Work</a></li>
+      <li><a href="/#journal">Journal</a></li>
+      <li><a href="mailto:jiyukimdesign@gmail.com">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="track" aria-hidden="true"><div class="bar" id="toc-bar"></div></div>
+  <ul>
+    <li><a href="#service"><span data-lang-block="ko">서비스 소개</span><span data-lang-block="en">Service</span></a></li>
+    <li><a href="#problem"><span data-lang-block="ko">문제 정의</span><span data-lang-block="en">Problem</span></a></li>
+    <li><a href="#hypothesis"><span data-lang-block="ko">가설</span><span data-lang-block="en">Hypotheses</span></a></li>
+    <li><a href="#ask-less"><span data-lang-block="ko">덜 묻기</span><span data-lang-block="en">Ask less</span></a></li>
+    <li><a href="#ab-test"><span data-lang-block="ko">A/B 테스트</span><span data-lang-block="en">A/B test</span></a></li>
+    <li><a href="#ai"><span data-lang-block="ko">AI 활용</span><span data-lang-block="en">AI</span></a></li>
+    <li><a href="#system"><span data-lang-block="ko">디자인 시스템</span><span data-lang-block="en">System</span></a></li>
+    <li><a href="#result"><span data-lang-block="ko">결과</span><span data-lang-block="en">Results</span></a></li>
+  </ul>
+</nav>
+
+<main>
+  <div data-lang-block="ko">
+  <div class="wrap hero">
+    <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
+      <span class="eyebrow"><a href="/#work">Work</a> / 연차각</span>
+      <h1>첫 질문 통과율 63% → 96% <br>묻는 건 줄이고 결과는 먼저 보여 주기</h1>
+      <div class="ocards two">
+        <div class="ocard"><div class="v">34% → 2%</div><div class="d">아무것도 안 누르고 떠난 사람</div></div>
+        <div class="ocard"><div class="v">4 → 3단계</div><div class="d">질문 단계</div></div>
+      </div>
+      <p class="links"><a href="https://yeoncha-gak.vercel.app" target="_blank" rel="noopener">웹에서 써 보기 ↗</a><a href="https://tossminiapp.com/s/vvHIF1Ut" target="_blank" rel="noopener">앱인토스에서 열기 ↗</a></p>
+    </div>
+    <dl class="meta">
+      <div><dt>담당</dt><dd>프로덕트 디자이너<br>개인 프로젝트</dd></div>
+      <div><dt>기간</dt><dd>2026.12.01 – 12.28<br>웹 배포 · 앱인토스 출시</dd></div>
+      <div><dt>사용한 AI</dt><dd>Claude Code, Claude, Amplitude</dd></div>
+      <div class="wide"><dt>기여도</dt><dd>기획, UX 설계, UI 디자인, 데이터 분석, 사용성 테스트 100%</dd></div>
+      <div class="wide"><dt>주도한 결정</dt><dd>모두에게 같은 질문 대신 필요한 사람에게만 묻도록 온보딩 설계</dd></div>
+    </dl>
+    <div class="hero-img"><img src="y00.webp" alt="연차각 시작 화면" width="600" height="1299"><img src="y04.webp" alt="연차 15개로 30일 쉬는 결과 달력" width="600" height="1299"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="service">
+      <div class="text">
+        <span class="label">서비스 소개 | 연차각</span>
+        <h2>내 연차와 쉬는 방식에 맞춰 <br>1년 연휴를 짜 주는 계산기</h2>
+        <p>공휴일과 주말 사이에 연차를 끼워 2027, 2028년 연휴를 계산합니다. 날짜 계산은 코드가 하고 추천 이유 문장은 AI가 씁니다. <strong>이 서비스의 중심에는 남은 연차를 묻는 첫 화면이 있습니다.</strong></p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:4 4 0"><span class="tag">핵심 화면</span><div class="shots"><div class="shot"><img src="y01.webp" alt="남은 연차 입력" width="600" height="1299" loading="lazy"><span>남은 연차 입력</span></div><div class="shot"><img src="y02.webp" alt="쉬는 방식 선택" width="600" height="1299" loading="lazy"><span>쉬는 방식 선택</span></div><div class="shot"><img src="y03.webp" alt="추천 연휴 목록" width="600" height="1299" loading="lazy"><span>추천 연휴 목록</span></div><div class="shot"><img src="y04.webp" alt="결과 달력" width="600" height="1299" loading="lazy"><span>결과 달력</span></div></div></div></div>
+        <figcaption>남은 연차를 넣으면 쉴 수 있는 연휴를 찾아 줘요</figcaption>
+      </figure>
+      <div class="flow"><span class="pill on">남은 연차</span><span class="sep2">→</span><span class="pill">반차</span><span class="sep2">→</span><span class="pill">쉬는 방식</span><span class="sep2">→</span><span class="pill">피하고 싶은 때</span><span class="sep2">→</span><span class="pill">연휴 카드</span><span class="sep2">→</span><span class="pill">캘린더 담기</span><span class="cap">핵심 퍼널 · 개선 전에는 입력이 4단계였습니다</span></div>
+      <div class="icards three">
+        <div class="icard"><span class="k">타깃</span><p>연휴 계획을 세울 때마다 달력을 펴고 공휴일과 주말을 직접 세는 2~5년 차 직장인</p></div>
+        <div class="icard"><span class="k">선행 지표</span><p>입력을 마치고 ‘연차각 재기’를 눌러 추천 결과를 본 사람</p></div>
+        <div class="icard"><span class="k">후행 지표</span><p>결과를 본 사람 중 마음에 드는 연휴를 캘린더에 담은 사람</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="problem">
+      <div class="text">
+        <span class="label">문제 정의 | 실사용 데이터</span>
+        <h2>떠난 45명 중 41명이 <br>아무것도 안 누르고 나갔다</h2>
+        <p>개선 전 v1 사용자 전체로 어디서 빠지는지를 봤습니다. 1단계에서 121명 중 45명(37%)이 떠났고 이후 단계는 거의 그대로였습니다. <strong>문제는 입력 전체가 아니라 첫 질문에 몰려 있었습니다.</strong></p>
+      </div>
+      <div class="hbars" role="img" aria-label="단계별 도달 인원: 남은 연차 121명, 반차 76명, 쉬는 방식 74명, 피할 때 71명, 결과 64명, 캘린더 담기 17명">
+        <h4>단계별 도달 인원</h4>
+        <div class="hbar key"><span class="k">남은 연차</span><span class="track"><span class="fillbar" style="width:100%;display:block"></span></span><span class="n">121명</span></div>
+        <div class="hbar"><span class="k">반차</span><span class="track"><span class="fillbar" style="width:63%;display:block"></span></span><span class="n">76명</span></div>
+        <div class="hbar"><span class="k">쉬는 방식</span><span class="track"><span class="fillbar" style="width:61%;display:block"></span></span><span class="n">74명</span></div>
+        <div class="hbar"><span class="k">피할 때</span><span class="track"><span class="fillbar" style="width:59%;display:block"></span></span><span class="n">71명</span></div>
+        <div class="hbar"><span class="k">결과</span><span class="track"><span class="fillbar" style="width:53%;display:block"></span></span><span class="n">64명</span></div>
+        <div class="hbar"><span class="k">캘린더 담기</span><span class="track"><span class="fillbar" style="width:14%;display:block"></span></span><span class="n">17명</span></div>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">121명 중 45명</div><div class="d">1단계에서 떠난 사람 (37%)</div></div>
+        <div class="ocard"><div class="v">45명 중 41명</div><div class="d">아무것도 누르지 않고 떠난 사람</div></div>
+        <div class="ocard"><div class="v">80명 중 76명</div><div class="d">뭐라도 눌러 2단계로 간 사람 (95%)</div></div>
+      </div>
+      <p class="sub">실사용 데이터 · 개선 전 v1 · Amplitude · 121명 · 2026.12.01 – 12.17</p>
+    </section>
+
+    <section class="block" id="hypothesis">
+      <div class="text">
+        <span class="label">가설 좁히기 | 데이터로 다시 보기</span>
+        <h2>‘몰라서 멈춘다’는 가설에 <br>새로운 가설 하나를 더해 같이 재기</h2>
+        <p>처음에는 남은 연차 개수를 몰라서 멈춘다고 봤고, 연차를 추정해 주는 기능을 만들 계획이었습니다. 하지만 떠난 사람 대부분은 한 번도 누르지 않아 이유를 하나로 단정할 수 없었습니다. 그래서 처음 가설은 그대로 두고 <strong>두 가능성을 각각 잴 수 있는 장치</strong>를 붙였습니다.</p>
+      </div>
+      <div class="icards">
+        <div class="icard"><span class="k">처음 가설</span><h4>남은 연차 수를 몰라서 질문만 보고 나갔다</h4><p>맞다면 모르는 사람에게 고를 길을 줬을 때 그 길을 고르는 사람이 많을 것</p><span class="src">확인 · 모른다고 답한 사람 수</span></div>
+        <div class="icard"><span class="k">더한 가설</span><h4>해 볼 마음이 생기기 전에 나갔다</h4><p>맞다면 결과를 먼저 보여 줬을 때 결과까지 가는 사람이 늘 것</p><span class="src">확인 · 결과를 먼저 본 사람이 끝까지 간 비율</span></div>
+      </div>
+      <div class="callout"><b>결정</b> 연차 추정 기능을 만들기 전에 칩 하나와 A/B 테스트로 두 설명을 먼저 재 보기로 했습니다</div>
+    </section>
+
+    <section class="block" id="ask-less">
+      <div class="text">
+        <span class="label">솔루션 1 | 필요한 것만 묻기</span>
+        <h2>반차 단계는 스위치로 접고 <br>모르면 모른다고 답할 수 있게</h2>
+        <h3>반차는 필요한 사람에게만</h3>
+        <p>연차각 재기 168번 중 119번(71%)은 반차가 0개였는데도 모두가 반차 단계를 거쳐야 했습니다. 그래서 <strong>반차 단계를 없애고 1단계 안 스위치로</strong> 넣었습니다. 반차가 없는 사람은 그냥 지나가고, 있는 사람만 켜서 개수를 넣습니다.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">처음</span><div class="shots"><div class="shot"><img src="y06.webp" alt="반차가 한 단계를 차지" width="600" height="1169" loading="lazy"><span>반차가 한 단계를 차지</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">개선 후</span><div class="shots"><div class="shot"><img src="y07.webp" alt="연차 아래 보조 옵션으로" width="600" height="1147" loading="lazy"><span>연차 아래 보조 옵션으로</span></div></div></div></div>
+        <figcaption>입력 4단계 → 3단계</figcaption>
+      </figure>
+      <div class="text">
+        <h3>‘몰라요’라는 출구</h3>
+        <p>칩 하나를 넣는 데 네 가지를 함께 정했습니다. 기준은 모르는 사람도 막히지 않고 넘어가고, 결과를 본 뒤 언제든 내 연차로 고칠 수 있게 하는 것이었습니다.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">처음</span><div class="shots"><div class="shot"><img src="y05.webp" alt="기본 8개, 숫자 칩만 있음" width="600" height="1309" loading="lazy"><span>기본 8개, 숫자 칩만 있음</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">개선 후</span><div class="shots"><div class="shot"><img src="y08.webp" alt="기본 15개, ‘몰라요’ 칩 추가" width="600" height="1169" loading="lazy"><span>기본 15개, ‘몰라요’ 칩 추가</span></div></div></div></div>
+        <figcaption>남은 연차를 묻는 첫 화면</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">정한 것</th><th scope="col">처음</th><th scope="col">바꾼 것</th><th scope="col">이유</th></tr></thead>
+          <tbody>
+            <tr><td>위치</td><td>반차 아래 ‘잘 모르겠어요’ 링크</td><td>연차 칩 줄 끝 ‘몰라요’ 칩</td><td>반차를 모른다는 뜻으로 읽혀서</td></tr>
+            <tr><td>값</td><td>기본 8개</td><td>기본 15개</td><td>15개는 1년 이상 일한 사람의 법정 기본 연차</td></tr>
+            <tr><td>칩 구성</td><td>5 / 10 / 15 / 20</td><td>5 / 10 / 20 / 몰라요</td><td>기본값과 겹치는 15를 빼고 그 자리에 출구를 둠</td></tr>
+            <tr><td>누른 다음</td><td>바로 결과로 (검토)</td><td>다음 질문으로</td><td>연차 수를 몰라도 쉬는 방식은 답할 수 있어서</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">‘몰라요’를 누른 사람은 6명, 그중 결과까지 간 사람은 3명 · 개선 후 v2 (A+B) · Amplitude · 2026.12.22 – 12.24</p>
+    </section>
+
+    <section class="block" id="ab-test">
+      <div class="text">
+        <span class="label">솔루션 2 | A/B 테스트</span>
+        <h2>예시 결과를 먼저 보면 <br>결과까지 가는 사람이 느는지 확인하기</h2>
+        <p>아무것도 안 누르고 떠난 사람에게는 질문보다 이 서비스로 무엇을 얻는지가 먼저 필요했을 수 있습니다. 그래서 <strong>예시 결과를 먼저 보여 주는 B</strong>를 만들어 질문부터 묻는 A와 반씩 나눠 비교했습니다. 두 그룹은 이후 질문을 똑같이 거치고 첫 화면만 다릅니다.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">A · 질문 먼저</span><div class="shots"><div class="shot"><img src="y09.webp" alt="남은 연차부터 묻기" width="600" height="1169" loading="lazy"><span>남은 연차부터 묻기</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">B · 예시 결과 먼저</span><div class="shots"><div class="shot"><img src="y10.webp" alt="28일 쉬는 예시부터 보여 주기" width="600" height="1169" loading="lazy"><span>28일 쉬는 예시부터 보여 주기</span></div></div></div></div>
+        <figcaption>첫 화면 하나만 다르게 비교</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">지표</th><th scope="col">A (39명)</th><th scope="col">B (45명)</th></tr></thead>
+          <tbody>
+            <tr><td>주요 지표 · 캘린더에 담은 비율</td><td>5% (2명)</td><td>9% (4명)</td></tr>
+            <tr><td>보조 지표 · ‘연차각 재기’를 누른 비율</td><td>64%</td><td>73%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">개선 후 v2 A/B 테스트 · Amplitude · 2026.12.22 – 12.24</p>
+      <div class="callout"><b>결과</b> B가 두 지표 모두 앞서 첫 화면을 예시 결과로 바꿨습니다</div>
+    </section>
+
+    <section class="block" id="ai">
+      <div class="text">
+        <span class="label">AI 활용 | 역할 나누기</span>
+        <h2>AI에게 맡길 일과 <br>내가 정할 일 나누기</h2>
+        <p>기획부터 출시까지 4주 동안 혼자 만들었습니다. 만드는 일은 AI와 나누되 <strong>무엇을 기준으로 판단할지는 직접 정했습니다.</strong></p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">일</th><th scope="col">AI에게 맡긴 것</th><th scope="col">내가 정한 것</th></tr></thead>
+          <tbody>
+            <tr><td>추천 이유 · Claude API</td><td>결과 카드마다 왜 이 날짜인지 한 줄 쓰기</td><td>연휴 찾기는 AI 말고 코드로 계산하고 검산</td></tr>
+            <tr><td>UT 정리 · Claude</td><td>댓글 20명 원문을 심각도와 말한 사람 수로 점수 매기기</td><td>결과를 틀리게 만드는 문제는 점수와 상관없이 맨 위로</td></tr>
+            <tr><td>데이터 분석 · Claude + Amplitude</td><td>1단계 퍼널과 클릭 0번인 사람 수 세기</td><td>날짜 대신 앱 버전 값으로 v1과 v2를 나눠 비교</td></tr>
+            <tr><td>개발 · Claude Code</td><td>v2 구현과 배포</td><td>기존 이벤트는 그대로 두고 새 속성만 추가해 같은 기준으로 비교</td></tr>
+            <tr><td>디자인 · Claude 디자인 캔버스</td><td>시안에 실제 캡처 넣기, 겹친 박스 없애기</td><td>B 화면은 흰 바탕에 예시 카드 1장만 남기기</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="system">
+      <div class="text">
+        <span class="label">디자인 시스템 | 연차각</span>
+        <h2>흩어진 규칙을 <br>기준 하나로 묶기</h2>
+        <p>빼는 날은 고르는 방법이 달라도 뜻이 같은데 화면마다 모양과 색이 제각각이었습니다. <strong>같은 뜻은 같은 모양과 색으로</strong> 보이게 달력 표시를 맞추고, 색 이름은 맡은 일에 따라 지었습니다.</p>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">19종 → 10개</div><div class="d">색 토큰</div></div>
+        <div class="ocard"><div class="v">5개 중 3 → 5개</div><div class="d">글씨 대비 기준 통과 (WCAG AA)</div></div>
+        <div class="ocard"><div class="v">0개</div><div class="d">v2 배포 때 새 화면에 추가한 색</div></div>
+      </div>
+      <div class="tokens">
+        <div><i style="background:#3B6CF6"></i><code>$primary</code><span>주요 버튼, 연차, 강조 숫자</span></div>
+        <div><i style="background:#2B56D6"></i><code>$primary-strong</code><span>연한 파랑 위 글씨</span></div>
+        <div><i style="background:#E8F0FE"></i><code>$primary-weak</code><span>선택한 칩, 쉬는 기간</span></div>
+        <div><i style="background:#191F28"></i><code>$text-strong</code><span>질문, 큰 숫자</span></div>
+        <div><i style="background:#4E5968"></i><code>$text-default</code><span>라벨, 설명</span></div>
+        <div><i style="background:#6B7684"></i><code>$text-weak</code><span>보조 글씨</span></div>
+        <div><i style="background:#F2F4F6"></i><code>$surface</code><span>칩, 보조 버튼</span></div>
+        <div><i style="background:#333D4B"></i><code>$exclude-edge</code><span>빼는 날의 양 끝</span></div>
+        <div><i style="background:#E5E8EB"></i><code>$exclude-band</code><span>빼는 날 띠</span></div>
+        <div><i style="background:#F04452"></i><code>$holiday</code><span>주말, 공휴일</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="result">
+      <div class="text">
+        <span class="label">결과와 레슨런 | Amplitude</span>
+        <h2>덜 묻고 결과부터 보여 줘서 <br>첫 질문 통과율 63%를 96%로</h2>
+        <p>개선 전에는 첫 화면이 곧 질문이라 무엇을 얻는지 보기도 전에 남은 연차부터 답해야 했습니다. 묻는 양과 보여 주는 순서를 함께 바꾸자 <strong>예시 결과를 먼저 본 사람들은 첫 화면에서 거의 떠나지 않았습니다.</strong></p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">비교 항목</th><th scope="col">v1 (121명)</th><th scope="col">v2 A (39명)</th><th scope="col">v2 B (45명)</th></tr></thead>
+          <tbody>
+            <tr><td>첫 화면에서 뭐라도 누름</td><td>66% (80명)</td><td>87% (34명)</td><td class="delta">98% (44명)</td></tr>
+            <tr><td>2단계까지 감</td><td>63% (76명)</td><td>82% (32명)</td><td class="delta">96% (43명)</td></tr>
+            <tr><td>아무것도 안 누르고 떠남</td><td>34% (41명)</td><td>13% (5명)</td><td class="delta">2% (1명)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">2단계까지 간 비율은 v1과 A, A와 B 모두 유의미한 차이 (p 0.026, 0.046 · z검정, 유의수준 5%) · v1 2026.12.01 – 12.17, v2 2026.12.22 – 12.24</p>
+      <div class="note">
+        <span class="nl">배운 것</span>
+        <p>질문을 줄이자 통과율이 63%에서 82%로 올랐고, 예시 결과를 먼저 보여 주자 96%로 한 번 더 올랐습니다. <strong>덜 묻는 것만큼 답할 이유를 먼저 주는 것</strong>도 중요했습니다.</p>
+      </div>
+      <div class="note">
+        <span class="nl">검증하지 못한 것</span>
+        <p>v1과 v2는 기간과 유입이 달라 질문 수만의 효과는 아닙니다. A와 B는 각 40명 안팎이라 인원을 늘려 다시 봐야 합니다. 캘린더에 담은 뒤 실제로 쉬었는지도 확인하지 못했습니다.</p>
+      </div>
+      <div class="note">
+        <span class="nl">앱인토스 회고</span>
+        <p>화면은 그대로 옮겨도 기능은 그대로 옮겨지지 않았습니다. 환경이 바뀌면 화면보다 기능이 작동하는지부터 봐야 한다는 걸 배웠습니다.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="프로젝트 이동">
+      <a href="/#work">← All projects</a>
+      <a href="/case/actively/">Next · Actively →</a>
+    </nav>
+  </div>
+  </div>
+
+  <div data-lang-block="en">
+  <div class="wrap hero">
+    <div class="text">
+      <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
+      <span class="eyebrow"><a href="/#work">Work</a> / Yeonchagak</span>
+      <h1>First-question pass rate 63% → 96%: <br>ask less, show results first</h1>
+      <div class="ocards two">
+        <div class="ocard"><div class="v">34% → 2%</div><div class="d">people who left without tapping anything</div></div>
+        <div class="ocard"><div class="v">4 → 3</div><div class="d">question steps</div></div>
+      </div>
+      <p class="links"><a href="https://yeoncha-gak.vercel.app" target="_blank" rel="noopener">Try it on the web ↗</a><a href="https://tossminiapp.com/s/vvHIF1Ut" target="_blank" rel="noopener">Open in Apps in Toss ↗</a></p>
+    </div>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Product Designer<br>Personal project</dd></div>
+      <div><dt>Timeline</dt><dd>Dec 1 – 28, 2026<br>Launched on web and Apps in Toss</dd></div>
+      <div><dt>AI tools</dt><dd>Claude Code, Claude, Amplitude</dd></div>
+      <div class="wide"><dt>Contribution</dt><dd>Planning, UX, UI, data analysis and usability testing 100%</dd></div>
+      <div class="wide"><dt>Key decision</dt><dd>Design onboarding that asks only the people who need to be asked, instead of asking everyone the same questions</dd></div>
+    </dl>
+    <div class="hero-img"><img src="y00.webp" alt="Yeonchagak start screen" width="600" height="1299"><img src="y04.webp" alt="Result calendar with 30 days off from 15 leave days" width="600" height="1299"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="block" id="service-en">
+      <div class="text">
+        <span class="label">Service | Yeonchagak</span>
+        <h2>A calculator that plans a year of breaks <br>around your leave and how you like to rest</h2>
+        <p>Yeonchagak fits your leave days between public holidays and weekends to find breaks in 2027 and 2028. Code calculates the dates, and AI writes the reason for each suggestion. <strong>At its center is the first screen, which asks how many leave days you have left.</strong></p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:4 4 0"><span class="tag">Key screens</span><div class="shots"><div class="shot"><img src="y01.webp" alt="Enter leave days left" width="600" height="1299" loading="lazy"><span>Enter leave days left</span></div><div class="shot"><img src="y02.webp" alt="Pick how to rest" width="600" height="1299" loading="lazy"><span>Pick how to rest</span></div><div class="shot"><img src="y03.webp" alt="Suggested breaks" width="600" height="1299" loading="lazy"><span>Suggested breaks</span></div><div class="shot"><img src="y04.webp" alt="Result calendar" width="600" height="1299" loading="lazy"><span>Result calendar</span></div></div></div></div>
+        <figcaption>Enter your leave days and it finds the breaks you can take</figcaption>
+      </figure>
+      <div class="flow"><span class="pill on">Leave days</span><span class="sep2">→</span><span class="pill">Half days</span><span class="sep2">→</span><span class="pill">How to rest</span><span class="sep2">→</span><span class="pill">Dates to avoid</span><span class="sep2">→</span><span class="pill">Break cards</span><span class="sep2">→</span><span class="pill">Add to calendar</span><span class="cap">Core funnel · there were 4 input steps before the redesign</span></div>
+      <div class="icards three">
+        <div class="icard"><span class="k">Target</span><p>Office workers in years 2–5 who open a calendar and count holidays and weekends by hand to plan a break</p></div>
+        <div class="icard"><span class="k">Leading metric</span><p>People who finish the inputs, tap the calculate button and see suggestions</p></div>
+        <div class="icard"><span class="k">Lagging metric</span><p>People who add a break they like to their calendar after seeing results</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="problem-en">
+      <div class="text">
+        <span class="label">Problem | Real usage data</span>
+        <h2>41 of the 45 people who left <br>never tapped anything</h2>
+        <p>I looked at where all v1 users dropped off. 45 of 121 (37%) left at step 1, and the numbers barely moved after that. <strong>The problem wasn’t the whole input flow but the first question.</strong></p>
+      </div>
+      <div class="hbars" role="img" aria-label="People reaching each step: Leave days 121, Half days 76, How to rest 74, To avoid 71, Results 64, Calendar 17">
+        <h4>People reaching each step</h4>
+        <div class="hbar key"><span class="k">Leave days</span><span class="track"><span class="fillbar" style="width:100%;display:block"></span></span><span class="n">121</span></div>
+        <div class="hbar"><span class="k">Half days</span><span class="track"><span class="fillbar" style="width:63%;display:block"></span></span><span class="n">76</span></div>
+        <div class="hbar"><span class="k">How to rest</span><span class="track"><span class="fillbar" style="width:61%;display:block"></span></span><span class="n">74</span></div>
+        <div class="hbar"><span class="k">To avoid</span><span class="track"><span class="fillbar" style="width:59%;display:block"></span></span><span class="n">71</span></div>
+        <div class="hbar"><span class="k">Results</span><span class="track"><span class="fillbar" style="width:53%;display:block"></span></span><span class="n">64</span></div>
+        <div class="hbar"><span class="k">Calendar</span><span class="track"><span class="fillbar" style="width:14%;display:block"></span></span><span class="n">17</span></div>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">45 of 121</div><div class="d">left at step 1 (37%)</div></div>
+        <div class="ocard"><div class="v">41 of 45</div><div class="d">left without tapping anything</div></div>
+        <div class="ocard"><div class="v">76 of 80</div><div class="d">who tapped something went on to step 2 (95%)</div></div>
+      </div>
+      <p class="sub">Real usage · v1, before the redesign · Amplitude · 121 people · Dec 1 – 17, 2026</p>
+    </section>
+
+    <section class="block" id="hypothesis-en">
+      <div class="text">
+        <span class="label">Hypotheses | Back to the data</span>
+        <h2>Adding a second hypothesis to <br>“they stop because they don’t know”</h2>
+        <p>At first I assumed people stopped because they didn’t know how many leave days they had, and planned a feature to estimate it. But most of those who left never tapped once, so I couldn’t pin it on one reason. I kept the first hypothesis and <strong>set up a way to measure each possibility</strong>.</p>
+      </div>
+      <div class="icards">
+        <div class="icard"><span class="k">First hypothesis</span><h4>They didn’t know their number, saw the question and left</h4><p>If so, many would choose a way out when given one</p><span class="src">Check · how many answer “I don’t know”</span></div>
+        <div class="icard"><span class="k">Added hypothesis</span><h4>They left before they felt like trying</h4><p>If so, showing results first would get more people to the results</p><span class="src">Check · completion among people who see results first</span></div>
+      </div>
+      <div class="callout"><b>Decision</b> Before building the estimator, test both explanations with one chip and an A/B test</div>
+    </section>
+
+    <section class="block" id="ask-less-en">
+      <div class="text">
+        <span class="label">Solution 1 | Ask only what’s needed</span>
+        <h2>Fold half days into a switch, <br>and let people say they don’t know</h2>
+        <h3>Half days, only for people who have them</h3>
+        <p>In 119 of 168 calculations (71%), people had 0 half days, yet everyone had to pass that step. So I <strong>removed the step and put it behind a switch in step 1</strong>. People without half days just move on; people with them turn it on and enter a number.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">Before</span><div class="shots"><div class="shot"><img src="y06.webp" alt="Half days took a whole step" width="600" height="1169" loading="lazy"><span>Half days took a whole step</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">After</span><div class="shots"><div class="shot"><img src="y07.webp" alt="A secondary option under leave days" width="600" height="1147" loading="lazy"><span>A secondary option under leave days</span></div></div></div></div>
+        <figcaption>4 input steps → 3</figcaption>
+      </figure>
+      <div class="text">
+        <h3>A way out: “I don’t know”</h3>
+        <p>Adding one chip meant deciding four things together. The rule: people who don’t know can still move on, and can correct the number any time after seeing results.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">Before</span><div class="shots"><div class="shot"><img src="y05.webp" alt="Default 8, number chips only" width="600" height="1309" loading="lazy"><span>Default 8, number chips only</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="grp win" style="flex:1 1 0"><span class="tag">After</span><div class="shots"><div class="shot"><img src="y08.webp" alt="Default 15, with an “I don’t know” chip" width="600" height="1169" loading="lazy"><span>Default 15, with an “I don’t know” chip</span></div></div></div></div>
+        <figcaption>The first screen, asking for leave days left</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Decision</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td>Position</td><td>“Not sure” link under half days</td><td>“I don’t know” chip at the end of the leave chips</td><td>It read as not knowing half days</td></tr>
+            <tr><td>Value</td><td>Default 8</td><td>Default 15</td><td>15 is the statutory minimum after one year of work</td></tr>
+            <tr><td>Chips</td><td>5 / 10 / 15 / 20</td><td>5 / 10 / 20 / I don’t know</td><td>Dropped 15, which matched the default, to make room for the way out</td></tr>
+            <tr><td>After tapping</td><td>Straight to results (considered)</td><td>On to the next question</td><td>People can still say how they like to rest</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">6 people tapped “I don’t know,” and 3 of them reached results · v2 (A+B) · Amplitude · Dec 22 – 24, 2026</p>
+    </section>
+
+    <section class="block" id="ab-test-en">
+      <div class="text">
+        <span class="label">Solution 2 | A/B test</span>
+        <h2>Does seeing an example first <br>get more people to the results?</h2>
+        <p>People who left without tapping may have needed to see what they’d get before being asked anything. So I built <strong>B, which shows an example result first</strong>, and split traffic evenly with A, which starts with the question. Everything after the first screen is identical.</p>
+      </div>
+      <figure class="shots-fig">
+        <div class="screens"><div class="grp" style="flex:1 1 0"><span class="tag">A · Question first</span><div class="shots"><div class="shot"><img src="y09.webp" alt="Starts by asking for leave days" width="600" height="1169" loading="lazy"><span>Starts by asking for leave days</span></div></div></div><div class="grp win" style="flex:1 1 0"><span class="tag">B · Example first</span><div class="shots"><div class="shot"><img src="y10.webp" alt="Starts with an example of 28 days off" width="600" height="1169" loading="lazy"><span>Starts with an example of 28 days off</span></div></div></div></div>
+        <figcaption>Only the first screen differs</figcaption>
+      </figure>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">A (39)</th><th scope="col">B (45)</th></tr></thead>
+          <tbody>
+            <tr><td>Key · added a break to their calendar</td><td>5% (2)</td><td>9% (4)</td></tr>
+            <tr><td>Supporting · tapped calculate</td><td>64%</td><td>73%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">v2 A/B test · Amplitude · Dec 22 – 24, 2026</p>
+      <div class="callout"><b>Result</b> B led on both metrics, so the example became the first screen</div>
+    </section>
+
+    <section class="block" id="ai-en">
+      <div class="text">
+        <span class="label">Working with AI | Splitting roles</span>
+        <h2>What I handed to AI, <br>and what I decided myself</h2>
+        <p>I built this alone in 4 weeks, from planning to launch. I shared the making with AI, but <strong>set the criteria for every judgment myself</strong>.</p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Task</th><th scope="col">Handed to AI</th><th scope="col">Decided by me</th></tr></thead>
+          <tbody>
+            <tr><td>Reasons · Claude API</td><td>Write one line on why each date was suggested</td><td>Find breaks with code, not AI, and verify the math</td></tr>
+            <tr><td>Test notes · Claude</td><td>Score comments from 20 people by severity and count</td><td>Anything that makes results wrong goes to the top, whatever its score</td></tr>
+            <tr><td>Data analysis · Claude + Amplitude</td><td>Count the step 1 funnel and people with zero taps</td><td>Split v1 and v2 by app version, not by date</td></tr>
+            <tr><td>Development · Claude Code</td><td>Build and deploy v2</td><td>Keep existing events and only add new properties, so versions stay comparable</td></tr>
+            <tr><td>Design · Claude design canvas</td><td>Place real captures, remove nested boxes</td><td>Keep B to one example card on white</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="system-en">
+      <div class="text">
+        <span class="label">Design system | Yeonchagak</span>
+        <h2>Bringing scattered rules <br>into one standard</h2>
+        <p>Excluded days mean the same thing however you pick them, but their shape and color varied by screen. I made <strong>the same meaning look the same</strong> across the calendar, and named colors by the job they do.</p>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">19 → 10</div><div class="d">color tokens</div></div>
+        <div class="ocard"><div class="v">3 → 5 of 5</div><div class="d">text contrast checks passed (WCAG AA)</div></div>
+        <div class="ocard"><div class="v">0</div><div class="d">colors added for new screens at the v2 release</div></div>
+      </div>
+      <div class="tokens">
+        <div><i style="background:#3B6CF6"></i><code>$primary</code><span>Main button, leave days, key numbers</span></div>
+        <div><i style="background:#2B56D6"></i><code>$primary-strong</code><span>Text on light blue</span></div>
+        <div><i style="background:#E8F0FE"></i><code>$primary-weak</code><span>Selected chip, break period</span></div>
+        <div><i style="background:#191F28"></i><code>$text-strong</code><span>Questions, large numbers</span></div>
+        <div><i style="background:#4E5968"></i><code>$text-default</code><span>Labels, descriptions</span></div>
+        <div><i style="background:#6B7684"></i><code>$text-weak</code><span>Secondary text</span></div>
+        <div><i style="background:#F2F4F6"></i><code>$surface</code><span>Chips, secondary buttons</span></div>
+        <div><i style="background:#333D4B"></i><code>$exclude-edge</code><span>Ends of excluded days</span></div>
+        <div><i style="background:#E5E8EB"></i><code>$exclude-band</code><span>Excluded days band</span></div>
+        <div><i style="background:#F04452"></i><code>$holiday</code><span>Weekends, holidays</span></div>
+      </div>
+    </section>
+
+    <section class="block" id="result-en">
+      <div class="text">
+        <span class="label">Results and lessons | Amplitude</span>
+        <h2>Asking less and showing results first <br>took the pass rate from 63% to 96%</h2>
+        <p>Before, the first screen was the question itself, so people had to answer before seeing what they’d get. After I changed both how much it asks and what it shows first, <strong>people who saw the example first almost never left on the first screen</strong>.</p>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Compared</th><th scope="col">v1 (121)</th><th scope="col">v2 A (39)</th><th scope="col">v2 B (45)</th></tr></thead>
+          <tbody>
+            <tr><td>Tapped anything on the first screen</td><td>66% (80)</td><td>87% (34)</td><td class="delta">98% (44)</td></tr>
+            <tr><td>Reached step 2</td><td>63% (76)</td><td>82% (32)</td><td class="delta">96% (43)</td></tr>
+            <tr><td>Left without tapping</td><td>34% (41)</td><td>13% (5)</td><td class="delta">2% (1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">Share reaching step 2 differs significantly for v1 vs A and A vs B (p 0.026, 0.046 · z-test, 5% level) · v1 Dec 1 – 17, v2 Dec 22 – 24, 2026</p>
+      <div class="note">
+        <span class="nl">What I learned</span>
+        <p>Asking less raised the pass rate from 63% to 82%, and showing an example first raised it again to 96%. <strong>Giving people a reason to answer</strong> mattered as much as asking less.</p>
+      </div>
+      <div class="note">
+        <span class="nl">What I couldn’t verify</span>
+        <p>v1 and v2 had different dates and traffic, so this isn’t the effect of fewer questions alone. A and B had only around 40 people each and need a larger sample. I also couldn’t confirm whether people actually took the breaks they saved.</p>
+      </div>
+      <div class="note">
+        <span class="nl">Moving to Apps in Toss</span>
+        <p>Screens carried over as they were, but features didn’t. I learned that when the environment changes, check that things work before checking how they look.</p>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Project navigation">
+      <a href="/#work">← All projects</a>
+      <a href="/case/actively/">Next · Actively →</a>
+    </nav>
+  </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>© <span id="year">2026</span> Jiyu Kim</span><a href="/" style="text-decoration:none">jiyukim.com</a></div>
+</footer>
+
+<script>
+  (function () {
+    var head = document.getElementById('site-head');
+    function onScroll() { head.classList.toggle('scrolled', window.scrollY > 40); }
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    var el = document.getElementById('clock');
+    function tick() { el.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }); }
+    tick(); setInterval(tick, 15000);
+    document.getElementById('year').textContent = new Date().getFullYear();
+    // 메뉴 글자 폭을 재서 본문 오른쪽 끝을 메뉴 시작선에 맞춰요
+    function menuW() { var u = document.querySelector('.nav ul'); document.documentElement.style.setProperty('--menu-w', u.getBoundingClientRect().width + 'px'); }
+    menuW(); if (document.fonts) document.fonts.ready.then(menuW);
+    // 들어올 때 효과: 히어로 → 섹션 요소들을 차례로
+    var docEl = document.documentElement;
+    if (docEl.classList.contains('reveal') && 'IntersectionObserver' in window) {
+      var sel = '.hero .home, .hero .eyebrow, .hero h1, .hero .lead, .hero .ocards, .meta, .hero-img, .label, section h2, section h3, section .text > p, section > p, figure, .ocards .ocard, .finds .find, .steps .step, .table-box, blockquote, .note, .callout, .pager';
+      var items = [].slice.call(document.querySelectorAll(sel));
+      items.forEach(function (el) { el.classList.add('rv'); });
+      var rio = new IntersectionObserver(function (es) {
+        var hits = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        hits.sort(function (a, b) { return items.indexOf(a) - items.indexOf(b); });
+        hits.forEach(function (el, i) { el.style.setProperty('--rv-d', Math.min(i, 6) * 80 + 'ms'); el.classList.add('in'); rio.unobserve(el); });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      requestAnimationFrame(function () { items.forEach(function (el) { rio.observe(el); }); docEl.classList.add('ready'); });
+    } else docEl.classList.add('ready');
+
+    // 형광펜: 문장이 화면 중간쯤 들어오면 칠해요
+    var marks = document.querySelectorAll('main strong');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lit'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -25% 0px' });
+      marks.forEach(function (m) { io.observe(m); });
+    } else marks.forEach(function (m) { m.classList.add('lit'); });
+    // 목차: 지금 읽는 섹션을 진하게, 막대를 그 옆으로
+    var links = [].slice.call(document.querySelectorAll('.toc a')), bar = document.getElementById('toc-bar');
+    var root = document.documentElement, secs = [];
+    // 언어마다 섹션 id가 달라요 (영어는 -en). 목차는 지금 언어의 섹션으로 이동해요
+    function mapSecs() { var suf = root.getAttribute('data-lang') === 'en' ? '-en' : ''; secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1) + suf); }); }
+    links.forEach(function (a, i) { a.addEventListener('click', function (e) { var t = secs[i]; if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); } }); });
+    function applyLang(l) {
+      root.lang = l; root.setAttribute('data-lang', l);
+      try { sessionStorage.setItem('site-lang', l); } catch (e) {}
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === l)); });
+      mapSecs(); if (typeof spy === 'function') spy();
+    }
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { applyLang(b.getAttribute('data-set-lang')); }); });
+    applyLang(root.getAttribute('data-lang') || 'ko');
+    function spy() {
+      var y = window.innerHeight * 0.35, cur = 0;
+      secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top - y <= 0) cur = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+      var a = links[cur]; bar.style.transform = 'translateY(' + (a.offsetTop + a.offsetHeight / 2 - 6) + 'px)';
+    }
+    spy(); window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy);
+  })();
+</script>
+</body>
+</html>

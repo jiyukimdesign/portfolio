@@ -10,9 +10,9 @@
     // 글 나타나는 효과: 움직임 줄이기 설정이 아니면 켜요 (스크립트가 안 돌면 그냥 다 보여요)
     if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('reveal'); })();
 </script>
-<meta name="description" content="지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계">
+<meta name="description" content="지갑 속 NFT를 다시 꺼내게 하기 위한 AR 카메라 MVP 0→1 설계">
 <meta property="og:title" content="FLECT · Jiyu Kim">
-<meta property="og:description" content="지갑 속 NFT를 다시 꺼내게 하기 위한 AR 필터 · 성장 루프 UX 설계">
+<meta property="og:description" content="지갑 속 NFT를 다시 꺼내게 하기 위한 AR 카메라 MVP 0→1 설계">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -311,6 +311,7 @@
     <li><a href="#h2"><span data-lang-block="ko">2차 가설</span><span data-lang-block="en">Hypothesis 2</span></a></li>
     <li><a href="#t2"><span data-lang-block="ko">2차 검증</span><span data-lang-block="en">Test 2</span></a></li>
     <li><a href="#retro"><span data-lang-block="ko">회고</span><span data-lang-block="en">Reflection</span></a></li>
+    <li><a href="#launch"><span data-lang-block="ko">출시 · 품질</span><span data-lang-block="en">Launch</span></a></li>
   </ul>
 </nav>
 
@@ -320,26 +321,26 @@
     <div class="text">
       <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
       <span class="eyebrow"><a href="/#work">Work</a> / FLECT</span>
-      <h1>지갑 속 NFT를 다시 꺼내게 하기 위한<br>AR 필터 · 성장 루프 UX 설계</h1>
+      <h1>지갑 속 NFT를 다시 꺼내게 하기 위한 <br>AR 카메라 MVP 0→1 설계</h1>
       <div class="ocards two">
-        <div class="ocard"><div class="v">2개월</div><div class="d">만에 3개국 App Store 출시</div></div>
-        <div class="ocard"><div class="v">2.1 → 2.7</div><div class="d">내일도 쓸 의향 (5점 만점)</div></div>
+        <div class="ocard"><div class="v">2개월</div><div class="d">만에 한국, 캐나다, 브라질 App Store 출시</div></div>
+        <div class="ocard"><div class="v">50건 이상 → 5건 이하</div><div class="d">하루 QA 버그 티켓 (출시 전 QA 기간 기준)</div></div>
       </div>
     </div>
     <dl class="meta">
       <div><dt>담당</dt><dd>프로덕트 디자이너<br>기획자 1, 개발자 1</dd></div>
-      <div><dt>기간</dt><dd>2022.9 – 11<br>MVP 1개월 스프린트 · 3개국 출시</dd></div>
+      <div><dt>기간</dt><dd>2023.01 – 02<br>MVP 1개월 스프린트 · 3개국 출시</dd></div>
       <div><dt>기여도</dt><dd>MVP UX 설계 80%, UI 디자인 100%<br>UT · QA 100%</dd></div>
-      <div class="wide"><dt>주도한 결정</dt><dd>NFT를 AR 필터로 꺼내 쓰게 하고 쓸수록 자라는 성장 루프를 더한 설계</dd></div>
+      <div class="wide"><dt>주도한 결정</dt><dd>UT의 낮은 ‘내일도 쓸 의향’을 근거로 AR 필터에 성장 구조 제안</dd></div>
     </dl>
-    <div class="hero-img"><img src="b2.webp" alt="AR 카메라 · +1 경험치" width="600" height="1298"><img src="lv.webp" alt="레벨 업 · Moomi가 꽃을 피웠어요" width="600" height="1298"></div>
+    <div class="hero-img"><img src="b2.webp" alt="AR 카메라 · +1 경험치" width="600" height="1298"><img src="lv.webp" alt="레벨 업 · Peng이 최고 레벨에 도달했어요" width="600" height="1298"></div>
   </div>
 
   <div class="wrap">
     <section class="block" id="background">
       <div class="text">
         <span class="label">배경 | NFT의 구조와 의도</span>
-        <h2>브랜드는 관계를 기대하며<br>NFT를 팔았다</h2>
+        <h2>브랜드는 관계를 기대하며 <br>NFT를 팔았다</h2>
         <p>NFT는 블록체인에 기록된 세상에 하나뿐인 디지털 소유 증명서입니다. 2021년 시장이 급성장하며 브랜드와 창작자들이 앞다퉈 뛰어들었습니다.</p>
         <p>이들이 NFT를 판 이유는 한 번의 판매가 아니라 <strong>홀더 혜택과 커뮤니티로 이어지는 관계</strong>였습니다. 홀더 역시 사고 난 뒤의 경험을 기대하며 NFT를 구매했습니다.</p>
       </div>
@@ -357,16 +358,16 @@
     <section class="block" id="problem">
       <div class="text">
         <span class="label">문제 정의 | 데스크 리서치로 문제 구체화</span>
-        <h2>하지만 사는 순간<br>지갑 속에서 잠든다</h2>
+        <h2>하지만 사는 순간 <br>지갑 속에서 잠든다</h2>
         <p>홀더에게는 구매 이후 NFT를 꺼내 쓸 곳이 없습니다. 쓸 곳이 없으니 가격이 빠지면 들고 있을 이유도 함께 사라집니다.</p>
         <p>기대했던 순환은 <strong>구매에서 끊깁니다.</strong> 브랜드와의 관계도 홀더가 다시 꺼낼 때 시작됩니다. 그래서 홀더가 NFT를 ‘꺼낼 이유’에 집중했습니다.</p>
       </div>
       <div class="flow"><span class="pill on">구매</span><span class="x" aria-label="끊김">✕</span><span class="pill dash">사용</span><span class="sep2">›</span><span class="pill dash">관계 유지</span><span class="sep2">›</span><span class="pill dash">재구매</span></div>
       <div class="icards">
-        <div class="icard"><span class="k">시장 맥락</span><div class="big">95%</div><p>투기 수요가 빠진 뒤 73,257개 컬렉션 중 시가총액이 0 ETH가 된 비율</p><span class="src">(dappGambl, 2023)</span></div>
+        <div class="icard"><span class="k">시장 맥락</span><div class="big">97%</div><p>2022년 1월 → 9월 NFT 거래액 감소 (170억 → 4.7억 달러)</p><span class="src">(Bloomberg)</span></div>
         <div class="icard"><span class="k">연구</span><h4>희소성만으로는 장기적으로 가치를 지킬 수 없습니다. 토큰에 연결된 효용이 받쳐줘야 합니다.</h4><span class="src">(Kräussl & Tugnetti, 2022)</span></div>
-        <div class="icard"><span class="k">VoC</span><q>민팅 날엔 매일 들어갔는데, 지금은 지갑 비밀번호도 기억 안 나요.</q><q>지갑 앱은 가격 떨어졌다는 소식 들을 때만 열어봐요.</q><span class="src">NFT 보유자 10명 인터뷰 (20대~30대, 2022.1)</span></div>
-        <div class="icard"><span class="k">기존 시도 결과</span><h4>인스타그램 컬렉터블, 브랜드 NFT 플랫폼 Recur 모두 2023년 종료</h4><span class="src">(Engadget, 2023 · Gizmodo, 2023)</span></div>
+        <div class="icard"><span class="k">VoC</span><q>민팅 날엔 매일 들어가서 확인했는데 지금은 지갑 비밀번호도 기억 안 나요.</q><q>지갑 앱은 가격 떨어졌다는 소식 들을 때만 열어봐요.</q><span class="src">NFT 보유자 10명 인터뷰 (20대~30대, 2023.01)</span></div>
+        <div class="icard"><span class="k">기존 시도</span><h4>BAYC, 스타벅스 오디세이 등은 혜택과 커뮤니티 중심. 일상에서 NFT를 꺼내 쓸 곳은 비어 있음</h4></div>
       </div>
       <div class="callout">홀더가 구매 이후에도 NFT를 다시 꺼낼 이유를 만들 수 있을까?</div>
     </section>
@@ -374,11 +375,11 @@
     <section class="block" id="h1">
       <div class="text">
         <span class="label">1차 가설 | AR 필터 기반 사용 경험 설계</span>
-        <h2>NFT를 AR 필터로 바로 꺼내 쓸 수 있으면<br>홀더는 구매 이후에도 NFT를 다시 꺼내 쓸 것이다</h2>
+        <h2>NFT를 AR 필터로 바로 꺼내 쓸 수 있으면 <br>홀더는 구매 이후에도 NFT를 다시 꺼내 쓸 것이다</h2>
         <p>지갑을 한 번 연결해두면 카메라에서 바로 내 NFT를 불러와 사진과 영상에 입혀 공유할 수 있게 했습니다. 소유를 일상 속 사용으로 연결하는 <strong>가장 짧은 경로</strong>를 목표로 했습니다.</p>
       </div>
       <figure class="shots-fig">
-        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">1차 · AR 필터</span><div class="shots"><div class="shot"><img src="a1.webp" alt="01 NFT 선택" width="600" height="1298" loading="lazy"><span>01 NFT 선택</span></div><div class="shot"><img src="a2.webp" alt="02 필터 적용 · 03 촬영" width="600" height="1298" loading="lazy"><span>02 필터 적용 · 03 촬영</span></div><div class="shot"><img src="a3.webp" alt="04 공유" width="600" height="1298" loading="lazy"><span>04 공유</span></div></div></div></div>
+        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">1차 · AR 필터</span><div class="shots"><div class="shot"><img src="a1.webp" alt="01 NFT 선택" width="600" height="1298" loading="lazy"><span>01 NFT 선택</span></div><div class="shot"><img src="a2.webp" alt="02 필터 적용" width="600" height="1298" loading="lazy"><span>02 필터 적용</span></div><div class="shot"><img src="a3.webp" alt="03 촬영 후 미리보기" width="600" height="1298" loading="lazy"><span>03 촬영 후 미리보기</span></div><div class="shot"><img src="a4.webp" alt="04 공유" width="600" height="1298" loading="lazy"><span>04 공유</span></div></div></div></div>
         <figcaption>2023년 당시 화면 재구성</figcaption>
       </figure>
     </section>
@@ -386,8 +387,8 @@
     <section class="block" id="t1">
       <div class="text">
         <span class="label">1차 검증 | 프로토타입 UT로 재사용 의향 확인</span>
-        <h2>처음엔 신기했지만<br>다시 열 이유는 없었다</h2>
-        <p class="sub">참여자 NFT 보유자 20명 · 방식 과제 + 인터뷰 · 기간 2022.1</p>
+        <h2>처음엔 신기했지만 <br>다시 열 이유는 없었다</h2>
+        <p class="sub">참여자 NFT 보유자 20명 · 방식 과제 + 인터뷰 · 기간 2023.01</p>
         <p>20명 중 17명이 첫 사용에 만족(4점 이상)했습니다. 하지만 같은 필터를 반복할수록 흥미가 빠르게 떨어졌고 <strong>내일도 쓰겠다고 답한 사람은 4명뿐</strong>이었습니다.</p>
       </div>
       <div class="ocards">
@@ -420,7 +421,7 @@
     <section class="block" id="insight">
       <div class="text">
         <span class="label">인사이트 | UT 결과로 실패 원인 진단</span>
-        <h2>몇 번을 써도<br>첫 번째와 같았다</h2>
+        <h2>몇 번을 써도 <br>첫 번째와 같았다</h2>
         <p>AR 필터는 꺼내 쓸 방법을 줬지만 다시 꺼낼 이유는 주지 못했습니다. 신기함은 금방 끝났고, 몇 번을 써도 남는 것이 없었습니다.</p>
         <p>문제는 <strong>쓸 수 있느냐</strong>가 아니라 <strong>돌아올 이유가 있느냐</strong>였습니다.</p>
       </div>
@@ -456,17 +457,25 @@
         <figcaption>사용 횟수에 따른 흥미도 (5점 척도 평균)</figcaption>
       </figure>
       <div class="callout">사용이 쌓이지 않으면 돌아올 이유도 생기지 않는다</div>
+      <div class="text">
+        <h3>무엇을 쌓아줄까 · 두 방향 비교</h3>
+        <p>“쌓이는 게 없다”는 점에 주목해 1차 참여자 20명을 10명씩 나눠 두 방향을 비교했습니다. 원본은 이미 가진 것이라 보상이 될 수 없었습니다. 그래서 <strong>산 NFT는 그대로 두고 앱 안의 모습만 자라는 성장형</strong>으로 2차를 설계했습니다.</p>
+      </div>
+      <div class="icards">
+        <div class="icard"><span class="k">성장형 · 채택</span><h4>찍을수록 캐릭터가 자람</h4><p>원본 위에 쌓여서 다시 쓰고 싶다는 반응이 더 높았습니다.</p></div>
+        <div class="icard"><span class="k">공개형 · 비채택</span><h4>찍을수록 가려둔 NFT가 드러남</h4><p>궁금하다는 반응은 많았지만 이미 산 그림을 가리는 데 거부감이 있었습니다.</p><q>돈 주고 산 그림을 왜 가려요?</q></div>
+      </div>
     </section>
 
     <section class="block" id="h2">
       <div class="text">
         <span class="label">2차 가설 | 성장 구조를 더한 개선안 설계</span>
-        <h2>필터를 쓸수록 NFT가 성장하면<br>다음 단계가 궁금해서 다시 꺼낼 것이다</h2>
+        <h2>필터를 쓸수록 NFT가 성장하면 <br>다음 단계가 궁금해서 다시 꺼낼 것이다</h2>
         <p>AR 필터는 그대로 두고 <strong>사용이 쌓이는 루프</strong>를 더했습니다. 쓸 때마다 경험치가 쌓이고 단계마다 NFT의 모습과 필터 효과가 바뀝니다. 같은 필터를 반복하던 경험을 쓸수록 달라지는 경험으로 바꾸는 것이 목표였습니다.</p>
       </div>
       <figure class="shots-fig">
-        <div class="screens"><div class="grp win" style="flex:3 3 0"><span class="tag">2차 · 성장 루프</span><div class="shots"><div class="shot"><img src="b1.webp" alt="01 성장 상태 확인" width="600" height="1298" loading="lazy"><span>01 성장 상태 확인</span></div><div class="shot"><img src="b2.webp" alt="02 사용하면 경험치 획득" width="600" height="1298" loading="lazy"><span>02 사용하면 경험치 획득</span></div><div class="shot"><img src="b3.webp" alt="03 진화와 효과 해금" width="600" height="1298" loading="lazy"><span>03 진화와 효과 해금</span></div></div></div></div>
-        <figcaption>2024년 당시 화면 재구성</figcaption>
+        <div class="screens"><div class="grp win" style="flex:3 3 0"><span class="tag">2차 · 성장 루프</span><div class="shots"><div class="shot"><img src="b1.webp" alt="01 성장 상태 확인" width="600" height="1298" loading="lazy"><span>01 성장 상태 확인</span></div><div class="shot"><img src="b2.webp" alt="02 사용하면 경험치 획득" width="600" height="1298" loading="lazy"><span>02 사용하면 경험치 획득</span></div><div class="shot"><img src="b3.webp" alt="03 레벨업과 효과 해금" width="600" height="1298" loading="lazy"><span>03 레벨업과 효과 해금</span></div></div></div></div>
+        <figcaption>2023년 당시 화면 재구성</figcaption>
       </figure>
       <div class="table-box">
         <table>
@@ -484,8 +493,8 @@
     <section class="block" id="t2">
       <div class="text">
         <span class="label">2차 검증 | 같은 질문으로 1차와 비교 검증</span>
-        <h2>조금 나아졌지만<br>충분하지 않았다</h2>
-        <p class="sub">참여자 NFT 보유자 20명 · 방식 과제 + 인터뷰 · 기간 2022.2</p>
+        <h2>조금 나아졌지만 <br>충분하지 않았다</h2>
+        <p class="sub">참여자 NFT 보유자 20명 · 방식 과제 + 인터뷰 · 기간 2023.02</p>
         <p>학습 효과를 피하려고 1차와 다른 참여자를 같은 조건으로 모집해 같은 질문으로 테스트했습니다. 재사용 의향과 소유감은 올랐지만 상승 폭이 작았고 <strong>두 항목 모두 여전히 보통(3점)에 미치지 못했습니다.</strong></p>
       </div>
       <div class="table-box">
@@ -512,7 +521,7 @@
     <section class="block" id="retro">
       <div class="text">
         <span class="label">회고 | 결과 해석과 다음 단계 정리</span>
-        <h2>보상보다<br>꺼낼 계기가 먼저였다</h2>
+        <h2>보상보다 <br>꺼낼 계기가 먼저였다</h2>
         <p>2차에서 성장 구조를 더하자 재사용 의향은 올랐지만 상승 폭은 작았습니다. 인터뷰를 다시 보니 홀더들은 다음 단계가 궁금해도 정작 필터를 켤 일이 없었습니다.</p>
         <p>1차와 2차 모두 NFT를 꺼낸 뒤의 경험만 바꿨을 뿐 <strong>꺼낼 계기</strong>는 만들지 못했습니다. 사용이 쌓이려면 먼저 일상 속에서 꺼낼 순간이 있어야 했습니다.</p>
       </div>
@@ -531,6 +540,14 @@
         <span class="nl">불안 지표 · 첫 사용 만족도 4.3 → 4.4 · ‘성장 부담된다’ 3 / 20명</span>
         <p>성장 구조가 첫 경험을 해치거나 부담을 주지는 않았습니다. 문제는 부작용이 아니라 <strong>다시 꺼낼 만큼의 효과가 없었다</strong>는 점이었습니다.</p>
       </div>
+      <div class="note">
+        <span class="nl">내 판단의 실수</span>
+        <p>1차 UT의 “레벨이나 기록이 남으면 또 해볼 것 같아요”를 그대로 해결책으로 받았습니다. 그 말 뒤의 진짜 이유, 꺼낼 일이 없다는 점을 봤어야 했습니다. <strong>사용자가 말한 해결책보다 그 말이 나온 상황을 먼저 봐야 한다</strong>는 걸 배웠습니다.</p>
+      </div>
+      <div class="note">
+        <span class="nl">검증하지 못한 것</span>
+        <p>두 번 다 ‘쓸 의향’을 물은 프로토타입 UT라 실제로 며칠 뒤 다시 여는지는 보지 못했습니다. 다시 한다면 홀더가 카메라를 여는 순간부터 조사하고 지표도 ‘며칠 안에 다시 연 비율’로 잡겠습니다.</p>
+      </div>
       <div class="text">
         <h3>다음 단계 · 일상 속에서 꺼낼 계기 만들기</h3>
       </div>
@@ -541,9 +558,38 @@
       </div>
     </section>
 
+    <section class="block" id="launch">
+      <div class="text">
+        <span class="label">출시 · 품질 | 글로벌 UX 라이팅과 QA 전담</span>
+        <h2>3개국에서 같은 경험이 되도록 <br>문구와 품질을 직접 챙기기</h2>
+        <p>화면을 잘 만드는 것만으로는 나라마다 같은 경험을 보장할 수 없다고 보고 디자인 범위를 화면 밖까지 넓혔습니다. 영어 문구를 직접 쓰고, 출시 전 실제 기기에서 흐름을 끝까지 점검하는 <strong>QA를 전담</strong>했습니다.</p>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">3개국</div><div class="d">한국, 캐나다, 브라질 App Store 동시 출시</div></div>
+        <div class="ocard"><div class="v">3명</div><div class="d">영어 문구를 출시 전에 검수한 원어민</div></div>
+        <div class="ocard"><div class="v">50건 이상 → 5건 이하</div><div class="d">하루 버그 티켓 (출시 전 기준)</div></div>
+      </div>
+      <div class="text"><h3>영어권 UX 라이팅</h3></div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">화면</th><th scope="col">처음 문구</th><th scope="col">수정 문구</th><th scope="col">이유</th></tr></thead>
+          <tbody>
+            <tr><td>지갑 연결</td><td>Connect Wallet</td><td>Bring your NFTs</td><td>기능 이름 대신 얻는 것을 말함</td></tr>
+            <tr><td>NFT 없음</td><td>No assets found</td><td>No NFTs here yet. Try another wallet</td><td>막힌 상황에서 다음 행동을 알려줌</td></tr>
+            <tr><td>카메라 권한</td><td>Camera access required</td><td>Allow camera to place your NFT in the real world</td><td>왜 필요한지 설명해 거절을 줄임</td></tr>
+            <tr><td>오류</td><td>Network error</td><td>Couldn’t load your NFT. Check your connection and try again</td><td>원인과 해결을 함께 줌</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <span class="nl">QA 사례 · 어두운 실내에서 AR 촬영</span>
+        <p>평면 인식이 실패해 NFT가 바닥에 고정되지 않고 떠다녔습니다. “밝은 곳으로 이동해 주세요” 가이드를 띄우고 인식 전까지 촬영 버튼을 비활성화했습니다.</p>
+      </div>
+    </section>
+
     <nav class="pager" aria-label="프로젝트 이동">
       <a href="/#work">← All projects</a>
-      <span class="off">Next · Coming soon</span>
+      <a href="/case/place-review/">Next · Place review →</a>
     </nav>
   </div>
   </div>
@@ -553,26 +599,26 @@
     <div class="text">
       <a class="home" href="/"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Home</span></a>
       <span class="eyebrow"><a href="/#work">Work</a> / FLECT</span>
-      <h1>Getting NFTs out of the wallet:<br>an AR filter and growth loop</h1>
+      <h1>Getting NFTs out of the wallet: <br>an AR camera MVP from 0 to 1</h1>
       <div class="ocards two">
-        <div class="ocard"><div class="v">2 months</div><div class="d">to launch on the App Store in 3 countries</div></div>
-        <div class="ocard"><div class="v">2.1 → 2.7</div><div class="d">Would use it tomorrow (out of 5)</div></div>
+        <div class="ocard"><div class="v">2 months</div><div class="d">to launch on the App Store in Korea, Canada and Brazil</div></div>
+        <div class="ocard"><div class="v">50+ → 5 or fewer</div><div class="d">QA bug tickets per day (during pre-launch QA)</div></div>
       </div>
     </div>
     <dl class="meta">
       <div><dt>Role</dt><dd>Product Designer<br>1 planner, 1 developer</dd></div>
-      <div><dt>Timeline</dt><dd>Sep – Nov 2022<br>1-month MVP sprints · 3-country launch</dd></div>
+      <div><dt>Timeline</dt><dd>Jan – Feb 2023<br>1-month MVP sprints · 3-country launch</dd></div>
       <div><dt>Contribution</dt><dd>MVP UX 80%, UI 100%<br>Usability testing · QA 100%</dd></div>
-      <div class="wide"><dt>Key decision</dt><dd>Let people use their NFT as an AR filter, and add a growth loop that develops with use</dd></div>
+      <div class="wide"><dt>Key decision</dt><dd>Proposed adding a growth loop to the AR filter, based on low “would use it tomorrow” scores in testing</dd></div>
     </dl>
-    <div class="hero-img"><img src="b2.webp" alt="AR camera · +1 XP" width="600" height="1298"><img src="lv.webp" alt="Level up · Moomi bloomed" width="600" height="1298"></div>
+    <div class="hero-img"><img src="b2.webp" alt="AR camera · +1 XP" width="600" height="1298"><img src="lv.webp" alt="Level up · Peng reached the top level" width="600" height="1298"></div>
   </div>
 
   <div class="wrap">
     <section class="block" id="background-en">
       <div class="text">
         <span class="label">Background | How NFTs were meant to work</span>
-        <h2>Brands sold NFTs<br>expecting a relationship</h2>
+        <h2>Brands sold NFTs <br>expecting a relationship</h2>
         <p>An NFT is a one-of-a-kind proof of digital ownership recorded on a blockchain. As the market boomed in 2021, brands and creators rushed in.</p>
         <p>They sold NFTs not for a one-time sale but for <strong>an ongoing relationship through holder perks and community</strong>. Holders, too, bought NFTs expecting something after the purchase.</p>
       </div>
@@ -590,16 +636,16 @@
     <section class="block" id="problem-en">
       <div class="text">
         <span class="label">Problem | Defining it through desk research</span>
-        <h2>But the moment you buy,<br>it falls asleep in the wallet</h2>
+        <h2>But the moment you buy, <br>it falls asleep in the wallet</h2>
         <p>After buying, holders have nowhere to use their NFTs. With nowhere to use them, the reason to keep holding disappears once prices drop.</p>
         <p>The expected loop <strong>breaks right at the purchase.</strong> The relationship with a brand only starts when holders bring the NFT out again. So I focused on giving holders a reason to bring it out.</p>
       </div>
       <div class="flow"><span class="pill on">Buy</span><span class="x" aria-label="끊김">✕</span><span class="pill dash">Use</span><span class="sep2">›</span><span class="pill dash">Stay engaged</span><span class="sep2">›</span><span class="pill dash">Buy again</span></div>
       <div class="icards">
-        <div class="icard"><span class="k">Market</span><div class="big">95%</div><p>Share of 73,257 collections whose market cap fell to 0 ETH after speculation dried up</p><span class="src">(dappGambl, 2023)</span></div>
+        <div class="icard"><span class="k">Market</span><div class="big">97%</div><p>Drop in NFT trading volume, Jan → Sep 2022 ($17B → $470M)</p><span class="src">(Bloomberg)</span></div>
         <div class="icard"><span class="k">Research</span><h4>Scarcity alone can’t hold value long term. It needs utility tied to the token.</h4><span class="src">(Kräussl & Tugnetti, 2022)</span></div>
-        <div class="icard"><span class="k">VoC</span><q>I checked in every day around minting. Now I don’t even remember my wallet password.</q><q>I only open my wallet app when I hear prices dropped.</q><span class="src">Interviews with 10 NFT holders (20s–30s, Jan 2022)</span></div>
-        <div class="icard"><span class="k">Past attempts</span><h4>Instagram digital collectibles and the brand NFT platform Recur both shut down in 2023</h4><span class="src">(Engadget, 2023 · Gizmodo, 2023)</span></div>
+        <div class="icard"><span class="k">VoC</span><q>I checked in every day around minting. Now I don’t even remember my wallet password.</q><q>I only open my wallet app when I hear prices dropped.</q><span class="src">Interviews with 10 NFT holders (20s–30s, Jan 2023)</span></div>
+        <div class="icard"><span class="k">Past attempts</span><h4>BAYC, Starbucks Odyssey and others focused on perks and community. Nothing let people use an NFT in daily life</h4></div>
       </div>
       <div class="callout">Can we give holders a reason to bring their NFT out again after buying?</div>
     </section>
@@ -607,11 +653,11 @@
     <section class="block" id="h1-en">
       <div class="text">
         <span class="label">Hypothesis 1 | An AR filter experience</span>
-        <h2>If holders can use their NFT as an AR filter right away,<br>they’ll bring it out again after buying</h2>
+        <h2>If holders can use their NFT as an AR filter right away, <br>they’ll bring it out again after buying</h2>
         <p>Connect a wallet once, and the camera loads your NFT right away to put on photos and videos and share. The goal was <strong>the shortest path</strong> from owning to everyday use.</p>
       </div>
       <figure class="shots-fig">
-        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">Round 1 · AR filter</span><div class="shots"><div class="shot"><img src="a1.webp" alt="01 Pick an NFT" width="600" height="1298" loading="lazy"><span>01 Pick an NFT</span></div><div class="shot"><img src="a2.webp" alt="02 Apply filter · 03 Shoot" width="600" height="1298" loading="lazy"><span>02 Apply filter · 03 Shoot</span></div><div class="shot"><img src="a3.webp" alt="04 Share" width="600" height="1298" loading="lazy"><span>04 Share</span></div></div></div></div>
+        <div class="screens"><div class="grp" style="flex:3 3 0"><span class="tag">Round 1 · AR filter</span><div class="shots"><div class="shot"><img src="a1.webp" alt="01 Pick an NFT" width="600" height="1298" loading="lazy"><span>01 Pick an NFT</span></div><div class="shot"><img src="a2.webp" alt="02 Apply filter" width="600" height="1298" loading="lazy"><span>02 Apply filter</span></div><div class="shot"><img src="a3.webp" alt="03 Shoot and preview" width="600" height="1298" loading="lazy"><span>03 Shoot and preview</span></div><div class="shot"><img src="a4.webp" alt="04 Share" width="600" height="1298" loading="lazy"><span>04 Share</span></div></div></div></div>
         <figcaption>Screens as of 2023, recreated</figcaption>
       </figure>
     </section>
@@ -619,8 +665,8 @@
     <section class="block" id="t1-en">
       <div class="text">
         <span class="label">Test 1 | Prototype test for reuse intent</span>
-        <h2>Novel at first,<br>but no reason to open it again</h2>
-        <p class="sub">Participants: 20 NFT holders · Method: tasks + interviews · Jan 2022</p>
+        <h2>Novel at first, <br>but no reason to open it again</h2>
+        <p class="sub">Participants: 20 NFT holders · Method: tasks + interviews · Jan 2023</p>
         <p>17 of 20 were satisfied with the first use (4+ out of 5). But interest dropped fast as they repeated the same filter, and <strong>only 4 said they’d use it tomorrow</strong>.</p>
       </div>
       <div class="ocards">
@@ -653,7 +699,7 @@
     <section class="block" id="insight-en">
       <div class="text">
         <span class="label">Insight | Diagnosing why it failed</span>
-        <h2>No matter how many times,<br>it was the same as the first</h2>
+        <h2>No matter how many times, <br>it was the same as the first</h2>
         <p>The AR filter gave people a way to use their NFT, but not a reason to come back. The novelty wore off fast, and nothing built up no matter how often they used it.</p>
         <p>The problem wasn’t <strong>whether they could use it</strong>, but <strong>whether they had a reason to return</strong>.</p>
       </div>
@@ -689,17 +735,25 @@
         <figcaption>Interest by number of uses (avg. on a 5-point scale)</figcaption>
       </figure>
       <div class="callout">If use doesn’t build up, there’s no reason to come back</div>
+      <div class="text">
+        <h3>What should build up · two directions compared</h3>
+        <p>Focusing on “nothing builds up,” I split the 20 round 1 participants into two groups of 10 and compared two directions. The original NFT is already theirs, so it can’t be a reward. That led round 2 to <strong>a growth direction that leaves the purchased NFT as is and grows only its in-app look</strong>.</p>
+      </div>
+      <div class="icards">
+        <div class="icard"><span class="k">Growth · chosen</span><h4>The character grows as you shoot</h4><p>More people wanted to use it again because it builds on top of the original.</p></div>
+        <div class="icard"><span class="k">Reveal · not chosen</span><h4>A hidden NFT is revealed as you shoot</h4><p>Many were curious, but people disliked covering art they had already bought.</p><q>Why hide a picture I paid for?</q></div>
+      </div>
     </section>
 
     <section class="block" id="h2-en">
       <div class="text">
         <span class="label">Hypothesis 2 | Adding a growth loop</span>
-        <h2>If the NFT grows the more you use the filter,<br>curiosity about the next stage will bring people back</h2>
+        <h2>If the NFT grows the more you use the filter, <br>curiosity about the next stage will bring people back</h2>
         <p>I kept the AR filter and added <strong>a loop where use builds up</strong>. Every use earns experience, and at each stage the NFT’s look and filter effects change. The goal was to turn repeating the same filter into something that changes the more you use it.</p>
       </div>
       <figure class="shots-fig">
-        <div class="screens"><div class="grp win" style="flex:3 3 0"><span class="tag">Round 2 · Growth loop</span><div class="shots"><div class="shot"><img src="b1.webp" alt="01 Check growth" width="600" height="1298" loading="lazy"><span>01 Check growth</span></div><div class="shot"><img src="b2.webp" alt="02 Earn XP by using it" width="600" height="1298" loading="lazy"><span>02 Earn XP by using it</span></div><div class="shot"><img src="b3.webp" alt="03 Evolve and unlock effects" width="600" height="1298" loading="lazy"><span>03 Evolve and unlock effects</span></div></div></div></div>
-        <figcaption>Screens as of 2024, recreated</figcaption>
+        <div class="screens"><div class="grp win" style="flex:3 3 0"><span class="tag">Round 2 · Growth loop</span><div class="shots"><div class="shot"><img src="b1.webp" alt="01 Check growth" width="600" height="1298" loading="lazy"><span>01 Check growth</span></div><div class="shot"><img src="b2.webp" alt="02 Earn XP by using it" width="600" height="1298" loading="lazy"><span>02 Earn XP by using it</span></div><div class="shot"><img src="b3.webp" alt="03 Level up and unlock effects" width="600" height="1298" loading="lazy"><span>03 Level up and unlock effects</span></div></div></div></div>
+        <figcaption>Screens as of 2023, recreated</figcaption>
       </figure>
       <div class="table-box">
         <table>
@@ -717,8 +771,8 @@
     <section class="block" id="t2-en">
       <div class="text">
         <span class="label">Test 2 | Same questions, compared with round 1</span>
-        <h2>A little better,<br>but not enough</h2>
-        <p class="sub">Participants: 20 NFT holders · Method: tasks + interviews · Feb 2022</p>
+        <h2>A little better, <br>but not enough</h2>
+        <p class="sub">Participants: 20 NFT holders · Method: tasks + interviews · Feb 2023</p>
         <p>To avoid learning effects, I recruited different participants under the same conditions and asked the same questions. Reuse intent and ownership rose, but only slightly, and <strong>both still fell short of neutral (3 out of 5).</strong></p>
       </div>
       <div class="table-box">
@@ -745,7 +799,7 @@
     <section class="block" id="retro-en">
       <div class="text">
         <span class="label">Reflection | What the results mean and what’s next</span>
-        <h2>A reason to bring it out<br>mattered more than rewards</h2>
+        <h2>A reason to bring it out <br>mattered more than rewards</h2>
         <p>Adding growth in round 2 raised reuse intent, but only a little. Looking back at the interviews, holders were curious about the next stage but simply had no occasion to turn the filter on.</p>
         <p>Both rounds only changed what happens after the NFT is out; neither created <strong>a moment to bring it out</strong>. For use to build up, there first had to be moments in daily life to bring it out.</p>
       </div>
@@ -764,6 +818,14 @@
         <span class="nl">Anxiety signal · first-use 4.3 → 4.4 · “growth feels like a burden” 3 / 20</span>
         <p>The growth loop didn’t hurt the first experience or feel like a burden. The problem wasn’t side effects, but that <strong>it didn’t do enough to bring people back</strong>.</p>
       </div>
+      <div class="note">
+        <span class="nl">Where I misjudged</span>
+        <p>I took “If something like a level or record stayed, I’d try again” from round 1 as the solution itself. I should have looked at the real reason behind it: there was no occasion to bring the NFT out. I learned to <strong>look at the situation behind a request before the solution users suggest</strong>.</p>
+      </div>
+      <div class="note">
+        <span class="nl">What I couldn’t verify</span>
+        <p>Both rounds were prototype tests that asked about intent, so I never saw whether people actually came back days later. Next time I would start from the moments holders open their camera, and measure the share who reopen within a few days.</p>
+      </div>
       <div class="text">
         <h3>Next · Create moments to bring it out in daily life</h3>
       </div>
@@ -774,9 +836,38 @@
       </div>
     </section>
 
+    <section class="block" id="launch-en">
+      <div class="text">
+        <span class="label">Launch · Quality | Global UX writing and QA</span>
+        <h2>Owning copy and quality <br>so it feels the same in 3 countries</h2>
+        <p>Good screens alone can’t guarantee the same experience in every country, so I took my work beyond the screen. I wrote the English copy myself and <strong>owned QA</strong>, checking every flow end to end on real devices before launch.</p>
+      </div>
+      <div class="ocards">
+        <div class="ocard"><div class="v">3 countries</div><div class="d">Simultaneous App Store launch in Korea, Canada and Brazil</div></div>
+        <div class="ocard"><div class="v">3 people</div><div class="d">Native speakers who reviewed the English copy before launch</div></div>
+        <div class="ocard"><div class="v">50+ → 5 or fewer</div><div class="d">Bug tickets per day (before launch)</div></div>
+      </div>
+      <div class="text"><h3>UX writing in English</h3></div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Screen</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td>Connect wallet</td><td>Connect Wallet</td><td>Bring your NFTs</td><td>Says what you get, not the feature name</td></tr>
+            <tr><td>No NFTs</td><td>No assets found</td><td>No NFTs here yet. Try another wallet</td><td>Shows the next step when stuck</td></tr>
+            <tr><td>Camera access</td><td>Camera access required</td><td>Allow camera to place your NFT in the real world</td><td>Explains why, so fewer people decline</td></tr>
+            <tr><td>Error</td><td>Network error</td><td>Couldn’t load your NFT. Check your connection and try again</td><td>Gives the cause and the fix together</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <span class="nl">QA example · AR shooting in a dark room</span>
+        <p>Plane detection failed and the NFT floated instead of staying on the floor. I added a “Move to a brighter place” guide and disabled the shutter until detection worked.</p>
+      </div>
+    </section>
+
     <nav class="pager" aria-label="Project navigation">
       <a href="/#work">← All projects</a>
-      <span class="off">Next · Coming soon</span>
+      <a href="/case/place-review/">Next · Place review →</a>
     </nav>
   </div>
   </div>
