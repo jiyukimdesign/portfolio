@@ -308,6 +308,7 @@
     *, *::before, *::after { transition: none !important; }
   }
 </style>
+<script src="/analytics.js" defer></script>
 </head>
 <body>
 
@@ -536,6 +537,7 @@
         e.preventDefault();
         if (!input.value) { input.focus(); return; }
         sha256(input.value).then(function (h) {
+          if (window.track) window.track('Private Case Unlock Attempted', { case: card.getAttribute('data-private'), success: h === conf.hash });
           if (h === conf.hash) {
             msg.classList.add('ok');
             if (conf.url) { msg.textContent = SITE.t('열렸어요', 'Unlocked'); location.href = conf.url; }
